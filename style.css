@@ -392,3 +392,6 @@ select { appearance: auto; }
 .viewer-hint { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7); font-size: 12px; z-index: 5; pointer-events: none; }
 body.noscroll { overflow: hidden; }
 .btn:disabled { opacity: .45; }
+
+#upd-banner{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;background:#14532d;color:#fff;border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+#upd-banner button{background:#fff;color:#14532d;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700}
