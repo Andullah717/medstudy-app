@@ -157,7 +157,8 @@ function lecOk(item, bookId) { return !bookId || curLec(bookId) === 'all' || ite
 function lecCount(book, lecId) {
     return ['cards', 'mcqs', 'written', 'practical'].reduce((n, k) => n + (book[k] || []).filter((i) => i.lec === lecId).length, 0);
 }
-function pass(item, kind, bookId) { return passLevel(item, kind) && lecOk(item, bookId); }
+function pass(item, kind, bookId) { if (kind === 'prac' && item.pending) return false; return passLevel(item, kind) && lecOk(item, bookId); }
+function lt(t) { return String(t || '').replace(/\s*[.·…]{3,}.*$/, ''); }
 function levelChips() {
     const all = [['all', 'الكل']].concat(LEVELS.map((l) => [l, LEVEL_LABEL[l]]));
     return '<div class="chips" role="group" aria-label="الصعوبة">' + all.map(([key, label]) =>
@@ -408,7 +409,7 @@ function splitLectures(text, pageStarts) {
         const num = parseInt(match[2], 10);
         if (expected === null ? num > 3 : num !== expected) continue;
         expected = num + 1;
-        const rest = (match[3] || '').split(/\s+/).slice(0, 5).join(' ').replace(/[.:,;]+$/, '');
+        const rest = (match[3] || '').replace(/\s*[.·…]{3,}.*$/, '').split(/\s+/).slice(0, 5).join(' ').replace(/[.:,;]+$/, '');
         hits.push({ idx: match.index + (match[0].match(/^\s/) ? 1 : 0), title: match[1] + ' ' + num + (rest ? ' - ' + rest : '') });
     }
     let parts = [];
@@ -459,12 +460,13 @@ function bookCounts(book) {
     const today = todayISO();
     const dueCards = cards.filter((card) => (card.due || today) <= today).length;
     const dueMcqs = mcqs.filter((mcq) => (mcq.due || today) <= today).length;
-    const pracs = book.practical || [];
+    const allPracs = book.practical || [];
+    const pracs = allPracs.filter((p) => !p.pending);
     const writs = book.written || [];
     const dueWrits = writs.filter((w) => (w.due || today) <= today).length;
     const duePracs = pracs.filter((p) => (p.due || today) <= today).length;
     const mastered = cards.filter((card) => (card.box || 0) >= 4).length;
-    return { cards: cards.length, mcqs: mcqs.length, pracs: pracs.length, writ: writs.length, due: dueCards + dueMcqs + duePracs + dueWrits, dueCards, dueMcqs, duePracs, mastered };
+    return { cards: cards.length, mcqs: mcqs.length, pracs: pracs.length, pending: allPracs.length - pracs.length, writ: writs.length, due: dueCards + dueMcqs + duePracs + dueWrits, dueCards, dueMcqs, duePracs, mastered };
 }
 
 function totalCounts() {
@@ -714,17 +716,14 @@ function openAddBook() {
         for (const fig of figs) {
             const imageId = uid();
             await putImage({ id: imageId, blob: fig.blob });
-            book.practical.push({
-                id: uid(), imageId, source: 'pdf', page: fig.page, lec: lecForPage(book, fig.page, text === extracted ? pageStarts : []),
-                q: 'إيه اللي في الشكل ده؟ (صفحة ' + fig.page + ')',
-                a: fig.caption || ('مفيش caption اتلقى. راجع صفحة ' + fig.page + ' في الكتاب.'),
-                pins: [], level: fig.caption ? 'medium' : 'hard', box: 0, due: todayISO(), seen: 0,
-            });
+            const item = pracFromFig(fig, lecForPage(book, fig.page, text === extracted ? pageStarts : []));
+            item.imageId = imageId;
+            book.practical.push(item);
         }
         await saveBook(book);
         state.books.push(book);
         close();
-        toast('اتضاف: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال و' + book.written.length + ' مكتوب' + (book.practical.length ? ' و' + book.practical.length + ' صورة' : ''));
+        toast('اتضاف: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال و' + book.written.length + ' مكتوب' + (book.practical.length ? ' و' + book.practical.filter((p) => !p.pending).length + ' صورة (+' + book.practical.filter((p) => p.pending).length + ' محتاجة تسمية)' : ''));
         location.hash = '#/book/' + book.id;
         render();
     };
@@ -737,6 +736,13 @@ function renderBook(id) {
     setTitle(book.title);
     setBack(true);
     const counts = bookCounts(book);
+    const F = (arr, kind) => (arr || []).filter((i) => pass(i, kind, book.id));
+    const fcards = F(book.cards, 'card');
+    const fDue = fcards.filter((c) => (c.due || todayISO()) <= todayISO()).length;
+    const fm = F(book.mcqs, 'mcq').length;
+    const fw = F(book.written, 'writ').length;
+    const fp = F(book.practical, 'prac').length;
+    const pendingList = (book.practical || []).filter((p) => p.pending);
 
     $('#main').innerHTML = `
         <div class="card">
@@ -747,26 +753,33 @@ function renderBook(id) {
                 <label for="lec-select">المحاضرة / الفصل</label>
                 <select id="lec-select">
                     <option value="all">كل المحاضرات (مراجعة نهائية للكتاب)</option>
-                    ${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(l.title) + ' (' + lecCount(book, l.id) + ')</option>').join('')}
+                    ${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(lt(l.title)) + ' (' + lecCount(book, l.id) + ')</option>').join('')}
                 </select>
             </div>` : ''}
             <div class="muted small" style="margin:10px 0 6px">الصعوبة</div>
             ${levelChips()}
             <div class="btn-row">
-                <button class="btn primary" id="study-cards">مراجعة بطاقات${counts.dueCards ? ' (' + counts.dueCards + ')' : ''}</button>
-                <button class="btn" id="study-mcqs">امتحان${counts.dueMcqs ? ' (' + counts.dueMcqs + ')' : ''}</button>
+                <button class="btn primary" id="study-cards" ${fcards.length ? '' : 'disabled'}>مراجعة بطاقات (${fDue}/${fcards.length})</button>
+                <button class="btn" id="study-mcqs" ${fm ? '' : 'disabled'}>امتحان (${fm})</button>
             </div>
             <div class="btn-row" style="margin-top:10px">
-                <button class="btn" id="study-writ">مكتوب (${counts.writ})</button>
-                <button class="btn" id="study-prac">عملي (${counts.pracs})</button>
+                <button class="btn" id="study-writ" ${fw ? '' : 'disabled'}>مكتوب (${fw})</button>
+                <button class="btn" id="study-prac" ${fp ? '' : 'disabled'}>عملي (${fp})</button>
                 <button class="btn" id="add-prac">+ صورة عملي</button>
                 <button class="btn" id="add-writ">+ سؤال مكتوب</button>
+                <button class="btn" id="rescan-figs">أعد سحب الصور من PDF</button>
+                <input type="file" id="rescan-file" accept="application/pdf,.pdf" hidden>
             </div>
             <div class="btn-row" style="margin-top:10px">
                 <button class="btn ghost" id="regen">ولّد تاني</button>
                 <button class="btn danger" id="delete-book">امسح الكتاب</button>
             </div>
         </div>
+        ${pendingList.length ? `<div class="card">
+            <h3>صور محتاجة تسمية (${pendingList.length})</h3>
+            <p class="muted small">مفيش شرح لقيناه جنب الصور دي. اكتب تسمية أو شرح قصير لكل صورة وبتدخل المراجعة، أو امسحها لو مش مهمة.</p>
+            <div id="pending-list"></div>
+        </div>` : ''}
         <div class="card">
             <h3>أسئلة عملي (${counts.pracs})</h3>
             <div id="prac-list">${(book.practical || []).length ? '' : '<p class="muted small">ضيف صورة (سلايد، ECG، عينة) واكتب عليها أسئلة. الإجابات بتتخبى لحد ما تعرضها.</p>'}</div>
@@ -799,6 +812,9 @@ function renderBook(id) {
     $('#study-prac').onclick = () => startSession('practical', book.id);
     $('#add-prac').onclick = () => openAddPractical(book);
     renderPracList(book);
+    renderPending(book);
+    $('#rescan-figs').onclick = () => $('#rescan-file').click();
+    $('#rescan-file').onchange = (event) => rescanFigures(book, event.target.files && event.target.files[0]);
     $('#study-cards').onclick = () => startSession('cards', book.id);
     $('#study-mcqs').onclick = () => startSession('mcqs', book.id);
     $('#delete-book').onclick = async () => {
@@ -875,7 +891,7 @@ function renderSchedule() {
         state.books.forEach((book) => {
             (book.cards || []).forEach((card) => { if ((card.due || today) === day) count += 1; });
             (book.mcqs || []).forEach((mcq) => { if ((mcq.due || today) === day) count += 1; });
-            (book.practical || []).forEach((p) => { if ((p.due || today) === day) count += 1; });
+            (book.practical || []).forEach((p) => { if (!p.pending && (p.due || today) === day) count += 1; });
             (book.written || []).forEach((w) => { if ((w.due || today) === day) count += 1; });
         });
         forecast.push({ day, count });
@@ -1063,7 +1079,7 @@ function startSession(mode, bookId) {
     }
 
     if (items.length === 0) {
-        toast(state.level !== 'all' ? 'مفيش حاجة بالصعوبة دي. جرّب "الكل".' : 'مفيش حاجة للمراجعة. ضيف كتاب أو ولّد أسئلة.');
+        toast(state.level !== 'all' || (bookId && curLec(bookId) !== 'all') ? 'مفيش عناصر من النوع ده في المحاضرة/الصعوبة المختارة. غيّر الفلتر.' : 'مفيش حاجة للمراجعة. ضيف كتاب أو ولّد أسئلة.');
         return;
     }
 
@@ -1210,6 +1226,16 @@ async function boot() {
         state.settings = await getMeta('settings', state.settings);
         state.books = await allBooks();
         state.books.sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
+        for (const book of state.books) {
+            let changed = false;
+            (book.practical || []).forEach((p) => {
+                if (p.source === 'pdf' && !p.userLabel) {
+                    if (/^مفيش caption/.test(p.a || '')) { p.a = ''; p.pending = true; changed = true; }
+                    if (/^إيه اللي في الشكل ده/.test(p.q || '')) { p.q = 'اتأمل الصورة وفتكر: إيه هي وإيه أهم حاجة عنها؟ (صفحة ' + p.page + ')'; changed = true; }
+                }
+            });
+            if (changed) await saveBook(book);
+        }
     } catch (error) {
         $('#main').innerHTML = '<div class="card"><h2>مشكلة في التخزين</h2><p class="muted">المتصفح رافض يخزن البيانات. جرّب تفتح التطبيق في Chrome أو Safari عادي، مش من وضع التصفح المتخفي.</p></div>';
         return;
@@ -1263,14 +1289,25 @@ function pinsHtml(pins, showAnswers) {
 
 async function renderPracList(book) {
     const box = $('#prac-list');
-    if (!box || !(book.practical || []).length) return;
+    const labeled = (book.practical || []).filter((p) => !p.pending);
+    if (!box || !labeled.length) return;
     box.innerHTML = '';
-    for (const p of book.practical) {
+    for (const p of labeled) {
         const row = document.createElement('div');
         row.className = 'prac-row';
         const url = await imageUrl(p.imageId);
-        row.innerHTML = '<img alt="" src="' + url + '"><div class="prac-main"><div dir="auto">' + esc(p.q || 'صورة عملي') + '</div><div class="muted small">' + (p.pins || []).length + ' دبوس · ' + LEVEL_LABEL[getLevel(p, 'prac')] + '</div></div><button class="btn danger sm" type="button">مسح</button>';
-        row.querySelector('button').onclick = async () => {
+        row.innerHTML = '<img alt="" src="' + url + '"><div class="prac-main"><div dir="auto">' + esc(p.q || 'صورة عملي') + '</div><div class="muted small">' + (p.pins || []).length + ' دبوس · ' + LEVEL_LABEL[getLevel(p, 'prac')] + '</div></div><button class="btn sm edit" type="button">عدّل</button><button class="btn danger sm del" type="button">مسح</button>';
+        row.querySelector('img').onclick = () => openViewer(url, p.pins, true);
+        row.querySelector('.edit').onclick = async () => {
+            const v = prompt('الإجابة / الشرح', p.a || '');
+            if (v === null) return;
+            p.a = v.trim();
+            if (!p.a && !(p.pins || []).length) p.pending = true;
+            p.userLabel = true;
+            await saveBook(book);
+            render();
+        };
+        row.querySelector('.del').onclick = async () => {
             if (!confirm('تمسح السؤال ده؟')) return;
             await removeImage(p.imageId);
             urlCache.delete(p.imageId);
@@ -1399,7 +1436,7 @@ async function renderPracSession(session, current, progress) {
         <div class="muted small" style="margin-bottom:8px">${session.index + 1} من ${session.items.length} · ${esc(current.book.title)} ${levelBadge(p, 'prac')}</div>
         <div class="card">
             <div class="stem" dir="auto">${esc(p.q || 'اتعرف على الصورة')}</div>
-            <div class="pin-wrap view"><img alt="" src="${url}">${pinsHtml(p.pins, session.flipped)}</div>
+            <div class="pin-wrap view" id="zoom-wrap"><img alt="" src="${url}">${pinsHtml(p.pins, session.flipped)}<span class="zoom-hint">اضغط للتكبير ⤢</span></div>
             ${session.flipped ? `
                 ${(p.pins || []).length ? '<ol class="pin-answers" dir="auto">' + p.pins.map((pin, i) => '<li value="' + (i + 1) + '">' + (esc(pin.a) || '—') + '</li>').join('') + '</ol>' : ''}
                 ${p.a ? '<div class="face back-face" dir="auto">' + esc(p.a) + '</div>' : ''}
@@ -1410,6 +1447,7 @@ async function renderPracSession(session, current, progress) {
                 </div>
             ` : '<button class="btn primary" id="reveal">اعرض الإجابة</button>'}
         </div>`;
+    $('#zoom-wrap').onclick = () => openViewer(url, p.pins, session.flipped);
     if (!session.flipped) {
         $('#reveal').onclick = () => { session.flipped = true; renderSession(); };
     }
@@ -1428,7 +1466,18 @@ async function renderPracSession(session, current, progress) {
 
 
 /* ---------------- figure extraction from PDF ---------------- */
-const MAX_FIGS = 60;
+const MAX_FIGS = 150;
+function lineGroups(items) {
+    const sorted = items.slice().sort((p, q) => p.y - q.y || p.x - q.x);
+    const lines = [];
+    sorted.forEach((it) => {
+        const last = lines[lines.length - 1];
+        if (last && Math.abs(last.y - it.y) < 4) { last.str += ' ' + it.str; last.x1 = Math.max(last.x1, it.x); }
+        else lines.push({ y: it.y, x0: it.x, x1: it.x, str: it.str });
+    });
+    return lines.map((l) => Object.assign(l, { str: l.str.replace(/\s+/g, ' ').trim() })).filter((l) => l.str);
+}
+
 async function extractFigures(page, pageNumber, textContent, seenImages) {
     const OPS = pdfjsLib.OPS;
     const Util = pdfjsLib.Util;
@@ -1439,6 +1488,7 @@ async function extractFigures(page, pageNumber, textContent, seenImages) {
     const stack = [];
     const boxes = [];
     let scanned = false;
+    seenImages.pos = seenImages.pos || {};
     const unitBox = (m) => {
         const pts = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]);
         const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
@@ -1454,14 +1504,18 @@ async function extractFigures(page, pageNumber, textContent, seenImages) {
         else if (fn === OPS.paintFormXObjectEnd) ctm = stack.pop() || ctm;
         else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageMaskXObject) {
             const name = fn === OPS.paintImageXObject && typeof args[0] === 'string' ? args[0] : null;
-            if (name) { if (seenImages.has(name)) continue; }
-            const b = unitBox(ctm);
-            const v = viewport.convertToViewportRectangle(b);
+            if (name && seenImages.has(name)) continue;
+            const v = viewport.convertToViewportRectangle(unitBox(ctm));
             const x0 = Math.min(v[0], v[2]); const x1 = Math.max(v[0], v[2]);
             const y0 = Math.min(v[1], v[3]); const y1 = Math.max(v[1], v[3]);
             const w = x1 - x0; const h = y1 - y0;
-            if (w < 110 || h < 110) continue;
+            if (w < 150 || h < 150) continue;
+            const ratio = w / h;
+            if (ratio > 5 || ratio < 0.2) continue;
             if (w * h > 0.85 * viewport.width * viewport.height) { scanned = true; continue; }
+            const sig = Math.round(w / 10) + 'x' + Math.round(h / 10) + '@' + Math.round(x0 / 10) + ',' + Math.round(y0 / 10);
+            seenImages.pos[sig] = (seenImages.pos[sig] || 0) + 1;
+            if (seenImages.pos[sig] > 3) continue;
             if (name) seenImages.add(name);
             boxes.push({ x0, y0, x1, y1 });
         }
@@ -1471,33 +1525,79 @@ async function extractFigures(page, pageNumber, textContent, seenImages) {
     canvas.width = Math.ceil(viewport.width);
     canvas.height = Math.ceil(viewport.height);
     await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-    const lines = textContent.items.map((it) => {
+    const items = textContent.items.filter((it) => it.str && it.str.trim()).map((it) => {
         const p = viewport.convertToViewportPoint(it.transform[4], it.transform[5]);
         return { x: p[0], y: p[1], str: it.str };
     });
     const figs = [];
-    for (const box of boxes.slice(0, 6)) {
+    for (const box of boxes.slice(0, 8)) {
         const pad = 4;
         const sx = Math.max(0, Math.floor(box.x0 - pad)); const sy = Math.max(0, Math.floor(box.y0 - pad));
         const sw = Math.min(canvas.width - sx, Math.ceil(box.x1 - box.x0 + pad * 2));
         const sh = Math.min(canvas.height - sy, Math.ceil(box.y1 - box.y0 + pad * 2));
+        // skip blank or flat decorative images
+        const probe = document.createElement('canvas');
+        probe.width = 24; probe.height = 24;
+        const pctx = probe.getContext('2d');
+        pctx.drawImage(canvas, sx, sy, sw, sh, 0, 0, 24, 24);
+        const px = pctx.getImageData(0, 0, 24, 24).data;
+        let sum = 0; let sum2 = 0; const n = 24 * 24;
+        for (let i = 0; i < px.length; i += 4) { const g = (px[i] + px[i + 1] + px[i + 2]) / 3; sum += g; sum2 += g * g; }
+        const std = Math.sqrt(Math.max(0, sum2 / n - (sum / n) * (sum / n)));
+        if (std < 14) continue;
         const out = document.createElement('canvas');
         const k = Math.min(1, 1400 / Math.max(sw, sh));
         out.width = Math.round(sw * k); out.height = Math.round(sh * k);
         out.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
         const blob = await new Promise((resolve) => out.toBlob(resolve, 'image/jpeg', 0.82));
         if (!blob) continue;
-        const near = lines.filter((l) => l.x >= box.x0 - 40 && l.x <= box.x1 + 40 && ((l.y > box.y1 - 5 && l.y < box.y1 + 110) || (l.y < box.y0 + 5 && l.y > box.y0 - 60)));
-        near.sort((a, b) => a.y - b.y || a.x - b.x);
-        const joined = near.map((l) => l.str).join(' ').replace(/\s+/g, ' ');
+        const inside = items.filter((l) => l.x >= box.x0 && l.x <= box.x1 && l.y >= box.y0 && l.y <= box.y1).map((l) => l.str.trim()).filter((t) => t.length >= 2 && t.length <= 30 && !/^\d+$/.test(t));
+        const labels = Array.from(new Set(inside)).slice(0, 14);
+        const outside = items.filter((l) => !(l.x >= box.x0 && l.x <= box.x1 && l.y >= box.y0 && l.y <= box.y1));
+        const near = lineGroups(outside).filter((l) => l.x1 >= box.x0 - 60 && l.x0 <= box.x1 + 60 && ((l.y > box.y1 - 5 && l.y < box.y1 + 170) || (l.y < box.y0 + 5 && l.y > box.y0 - 170)));
+        const joined = near.map((l) => l.str).join(' ');
         const m = joined.match(/(fig(ure)?\.?\s*\d+[\w.\-]*|table\s*\d+|شكل\s*\d+)/i);
         const caption = m ? joined.slice(m.index, m.index + 260).trim() : '';
-        figs.push({ blob, page: pageNumber, caption });
-        if (figs.length + 0 >= 6) break;
+        const dist = (l) => (l.y > box.y1 - 5 ? l.y - box.y1 : box.y0 - l.y);
+        const body = near.filter((l) => l.str.length >= 25 && !/^[\d\s.\-–—]+$/.test(l.str)).sort((p, q) => dist(p) - dist(q)).slice(0, 3).sort((p, q) => p.y - q.y).map((l) => l.str);
+        let expl = body.join(' ').slice(0, 320).trim();
+        if (caption && expl.includes(caption.slice(0, 40))) expl = expl.replace(caption.slice(0, 40), '').trim();
+        const parts = [];
+        if (caption) parts.push(caption);
+        if (expl && expl !== caption) parts.push(expl);
+        if (!parts.length) {
+            const heads = textContent.items.filter((it) => it.str && it.str.trim().length >= 4 && it.height).sort((p, q) => q.height - p.height);
+            if (heads.length && heads[0].height > 11) parts.push('من قسم: ' + heads[0].str.trim().slice(0, 100));
+        }
+        if (labels.length >= 3) parts.push('تسميات ظاهرة: ' + labels.join('، '));
+        figs.push({ blob, page: pageNumber, caption, a: parts.join('\n') });
+        if (figs.length >= 6) break;
     }
     return { figs, scanned };
 }
 
+function pracFromFig(fig, lec) {
+    return {
+        id: uid(), imageId: null, source: 'pdf', page: fig.page, lec,
+        q: 'اتأمل الصورة وفتكر: إيه هي وإيه أهم حاجة عنها؟ (صفحة ' + fig.page + ')',
+        a: fig.a || '', pending: !fig.a, pins: [],
+        level: fig.caption ? 'medium' : 'hard', box: 0, due: todayISO(), seen: 0,
+    };
+}
+
+async function scanPdfFigures(file, onStatus) {
+    const buffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+    const seen = new Set();
+    const figs = [];
+    for (let n = 1; n <= pdf.numPages && figs.length < MAX_FIGS; n += 1) {
+        onStatus('بيسحب الصور: صفحة ' + n + ' من ' + pdf.numPages + ' (' + figs.length + ' صورة)');
+        const page = await pdf.getPage(n);
+        const content = await page.getTextContent();
+        try { figs.push(...(await extractFigures(page, n, content, seen)).figs); } catch (error) { /* skip page */ }
+    }
+    return figs;
+}
 
 /* ---------------- written questions ---------------- */
 function openAddWritten(book) {
@@ -1511,7 +1611,7 @@ function openAddWritten(book) {
             </div>
             <div class="field"><label for="w-q">السؤال</label><input type="text" id="w-q" dir="auto" placeholder="مثال: اشرح الـFrank-Starling law"></div>
             <div class="field"><label for="w-a">الإجابة النموذجية</label><textarea id="w-a" dir="auto" placeholder="الإجابة اللي هتظهرلك بعد ما تكتب إجابتك"></textarea></div>
-            ${(book.lectures || []).length > 1 ? `<div class="field"><label for="w-lec">المحاضرة</label><select id="w-lec">${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(l.title) + '</option>').join('')}</select></div>` : ''}
+            ${(book.lectures || []).length > 1 ? `<div class="field"><label for="w-lec">المحاضرة</label><select id="w-lec">${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(lt(l.title)) + '</option>').join('')}</select></div>` : ''}
             <div class="field"><label for="w-level">الصعوبة</label><select id="w-level"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></div>
             <div class="btn-row"><button class="btn primary" id="save-writ" type="button">احفظ</button><button class="btn ghost" id="cancel-writ" type="button">إلغاء</button></div>
         </div>`;
@@ -1538,7 +1638,7 @@ function renderWrittenSession(session, current, progress) {
     const main = $('#main');
     main.innerHTML = `
         <div class="progress"><i style="width:${progress}%"></i></div>
-        <div class="muted small" style="margin-bottom:8px">${session.index + 1} من ${session.items.length} · ${esc(current.book.title)}${lecTitle && current.book.lectures.length > 1 ? ' · ' + esc(lecTitle.title) : ''} ${levelBadge(w, 'writ')}</div>
+        <div class="muted small" style="margin-bottom:8px">${session.index + 1} من ${session.items.length} · ${esc(current.book.title)}${lecTitle && current.book.lectures.length > 1 ? ' · ' + esc(lt(lecTitle.title)) : ''} ${levelBadge(w, 'writ')}</div>
         <div class="card">
             <div class="stem" dir="auto">${esc(w.q)}</div>
             <textarea id="my-answer" dir="auto" placeholder="اكتب إجابتك هنا (اختياري، مش بتتخزن)" ${session.flipped ? 'readonly' : ''}>${esc(session.draft || '')}</textarea>
@@ -1570,4 +1670,128 @@ function renderWrittenSession(session, current, progress) {
             renderSession();
         };
     });
-       }
+}
+
+
+/* ---------------- pending labels, rescan, viewer ---------------- */
+async function renderPending(book) {
+    const box = $('#pending-list');
+    if (!box) return;
+    const list = (book.practical || []).filter((p) => p.pending);
+    box.innerHTML = '';
+    for (const p of list.slice(0, 15)) {
+        const url = await imageUrl(p.imageId);
+        const row = document.createElement('div');
+        row.className = 'pend-row';
+        row.innerHTML = '<img alt="" src="' + url + '"><div class="pend-main"><div class="muted small">صفحة ' + esc(p.page || '') + '</div><input type="text" dir="auto" placeholder="اسم الحاجة / شرح قصير"><div class="btn-row"><button type="button" class="btn sm save">حفظ</button><button type="button" class="btn danger sm del">مسح</button></div></div>';
+        row.querySelector('img').onclick = () => openViewer(url, [], false);
+        row.querySelector('.save').onclick = async () => {
+            const v = row.querySelector('input').value.trim();
+            if (!v) { toast('اكتب التسمية الأول'); return; }
+            p.a = v; p.pending = false; p.userLabel = true;
+            await saveBook(book);
+            render();
+        };
+        row.querySelector('.del').onclick = async () => {
+            await removeImage(p.imageId);
+            urlCache.delete(p.imageId);
+            book.practical = book.practical.filter((x) => x.id !== p.id);
+            await saveBook(book);
+            render();
+        };
+        box.appendChild(row);
+    }
+    if (list.length > 15) box.insertAdjacentHTML('beforeend', '<p class="muted small">وفيه ' + (list.length - 15) + ' كمان بعد ما تخلص دول.</p>');
+}
+
+async function rescanFigures(book, file) {
+    if (!file) return;
+    if (typeof pdfjsLib === 'undefined') { toast('قارئ الـPDF مش متحمّل (محتاج نت)'); return; }
+    if (!confirm('هيتمسح الصور اللي اتسحبت قبل كده من الـPDF (إلا اللي كتبتلها تسمية بنفسك) وتتسحب تاني بالطريقة الأحسن. نكمل؟')) return;
+    try {
+        const figs = await scanPdfFigures(file, (m) => toast(m, 4000));
+        const keep = [];
+        for (const p of (book.practical || [])) {
+            if (p.source === 'pdf' && !p.userLabel) { await removeImage(p.imageId); urlCache.delete(p.imageId); } else keep.push(p);
+        }
+        book.practical = keep;
+        for (const fig of figs) {
+            const imageId = uid();
+            await putImage({ id: imageId, blob: fig.blob });
+            const item = pracFromFig(fig, undefined);
+            item.imageId = imageId;
+            const lecs = book.lectures || [];
+            if (lecs.length > 1 && book.pageStarts) item.lec = lecForPage(book, fig.page, book.pageStarts);
+            book.practical.push(item);
+        }
+        await saveBook(book);
+        toast('اتسحب ' + figs.length + ' صورة');
+        render();
+    } catch (error) {
+        toast('مقدرتش أقرا الملف: ' + (error && error.message ? error.message : error));
+    }
+}
+
+function openViewer(url, pins, shown) {
+    if (!url) return;
+    const el = document.createElement('div');
+    el.className = 'viewer';
+    el.innerHTML = '<button type="button" class="viewer-x" aria-label="قفل">×</button><div class="viewer-hint">قرّب بصباعين، واسحب للتحريك، ودوس مرتين للتكبير</div><div class="vwrap"><div class="vinner"><img alt="" draggable="false" src="' + url + '">' + pinsHtml(pins, shown) + '</div></div>';
+    document.body.appendChild(el);
+    document.body.classList.add('noscroll');
+    const wrap = el.querySelector('.vwrap');
+    const inner = el.querySelector('.vinner');
+    const img = el.querySelector('img');
+    const st = { s: 1, x: 0, y: 0 };
+    const apply = () => {
+        const W = el.clientWidth; const H = el.clientHeight;
+        const iw = img.clientWidth * st.s; const ih = img.clientHeight * st.s;
+        const mx = Math.max(0, (iw - W) / 2); const my = Math.max(0, (ih - H) / 2);
+        st.x = Math.min(mx, Math.max(-mx, st.x)); st.y = Math.min(my, Math.max(-my, st.y));
+        inner.style.transform = 'translate(' + st.x + 'px,' + st.y + 'px) scale(' + st.s + ')';
+    };
+    const zoomAt = (ns, cx, cy) => {
+        ns = Math.min(6, Math.max(1, ns));
+        const rx = cx - el.clientWidth / 2; const ry = cy - el.clientHeight / 2;
+        st.x = rx - (rx - st.x) * (ns / st.s); st.y = ry - (ry - st.y) * (ns / st.s);
+        st.s = ns;
+        if (ns === 1) { st.x = 0; st.y = 0; }
+        apply();
+    };
+    let g = null; let lastTap = 0;
+    const dist = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+    wrap.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) g = { d: dist(e.touches), s: st.s, x: st.x, y: st.y, mx: (e.touches[0].clientX + e.touches[1].clientX) / 2, my: (e.touches[0].clientY + e.touches[1].clientY) / 2, mode: 'pinch' };
+        else if (e.touches.length === 1) {
+            const now = Date.now();
+            if (now - lastTap < 300) { zoomAt(st.s > 1.05 ? 1 : 2.5, e.touches[0].clientX, e.touches[0].clientY); lastTap = 0; g = null; return; }
+            lastTap = now;
+            g = { sx: e.touches[0].clientX, sy: e.touches[0].clientY, x: st.x, y: st.y, mode: 'pan' };
+        }
+    }, { passive: false });
+    wrap.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (!g) return;
+        if (g.mode === 'pinch' && e.touches.length === 2) {
+            const ns = Math.min(6, Math.max(1, g.s * dist(e.touches) / g.d));
+            const rx = g.mx - el.clientWidth / 2; const ry = g.my - el.clientHeight / 2;
+            const nx = (e.touches[0].clientX + e.touches[1].clientX) / 2; const ny = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+            st.x = rx - (rx - g.x) * (ns / g.s) + (nx - g.mx); st.y = ry - (ry - g.y) * (ns / g.s) + (ny - g.my);
+            st.s = ns; apply();
+        } else if (g.mode === 'pan' && e.touches.length === 1 && st.s > 1) {
+            st.x = g.x + (e.touches[0].clientX - g.sx); st.y = g.y + (e.touches[0].clientY - g.sy); apply();
+        }
+    }, { passive: false });
+    wrap.addEventListener('touchend', (e) => { if (e.touches.length === 0) { g = null; if (st.s < 1.02) zoomAt(1, 0, 0); } else if (e.touches.length === 1) g = { sx: e.touches[0].clientX, sy: e.touches[0].clientY, x: st.x, y: st.y, mode: 'pan' }; });
+    wrap.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(st.s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+    wrap.addEventListener('dblclick', (e) => zoomAt(st.s > 1.05 ? 1 : 2.5, e.clientX, e.clientY));
+    let md = null;
+    wrap.addEventListener('mousedown', (e) => { md = { sx: e.clientX, sy: e.clientY, x: st.x, y: st.y }; });
+    window.addEventListener('mousemove', (e) => { if (md && st.s > 1) { st.x = md.x + e.clientX - md.sx; st.y = md.y + e.clientY - md.sy; apply(); } });
+    window.addEventListener('mouseup', () => { md = null; });
+    const close = () => { el.remove(); document.body.classList.remove('noscroll'); };
+    el.querySelector('.viewer-x').onclick = close;
+    document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } });
+    el._state = st;
+    el.id = 'viewer';
+             }
