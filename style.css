@@ -350,3 +350,26 @@ table.list td:last-child, table.list th:last-child { text-align: end; }
     .tabbar { position: sticky; bottom: 0; }
     body { padding-bottom: 0; }
 }
+
+.chips { display: flex; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+.chip { border: 1px solid var(--hairline); background: var(--page); color: var(--ink-2); font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer; }
+.chip.on { background: var(--teal); border-color: var(--teal); color: #fff; font-weight: 600; }
+.lvl { border: 0; font: inherit; font-size: 12px; padding: 2px 10px; border-radius: 999px; cursor: pointer; background: var(--ground); color: var(--ink-2); margin-inline-start: 6px; }
+.lvl[data-lv="easy"] { background: #e3f1ea; color: #3e7a5f; }
+.lvl[data-lv="medium"] { background: #f6edd7; color: #8a6a1d; }
+.lvl[data-lv="hard"] { background: #f7e0e0; color: #b23b3b; }
+.pin-wrap { position: relative; display: block; margin: 10px 0; border-radius: 12px; overflow: hidden; background: var(--ground); line-height: 0; direction: ltr; }
+.pin-wrap img { width: 100%; height: auto; max-height: 60vh; object-fit: contain; display: block; }
+.pin { position: absolute; transform: translate(-50%, -50%); min-width: 24px; height: 24px; border-radius: 50%; background: #d94b4b; color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+.pin.shown { background: var(--teal-dark); }
+.pin-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.pin-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #d94b4b; color: #fff; font-weight: 700; font-size: 13px; text-align: center; line-height: 24px; }
+.pin-answers { margin: 8px 0 12px; padding-inline-start: 22px; font-size: 15px; }
+.pin-answers li { margin-bottom: 4px; }
+.prac-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+.prac-row img { width: 56px; height: 56px; object-fit: cover; border-radius: 10px; flex: none; background: var(--ground); }
+.prac-main { flex: 1; min-width: 0; }
+.btn.sm { flex: none; width: auto; padding: 6px 12px; font-size: 13px; }
+
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 8px; font-weight: 400 !important; }
+.check input { margin-top: 3px; }
