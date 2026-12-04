@@ -7,7 +7,9 @@
 
 const BOXES = [0, 1, 3, 7, 14, 30, 60];
 const DB_NAME = 'medstudy';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
+const SCHEMA = 5;
+const MAX_PDF_BYTES = 80 * 1024 * 1024;
 
 /* ---------------- helpers ---------------- */
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -62,6 +64,7 @@ function openDb() {
             if (!database.objectStoreNames.contains('books')) database.createObjectStore('books', { keyPath: 'id' });
             if (!database.objectStoreNames.contains('meta')) database.createObjectStore('meta');
             if (!database.objectStoreNames.contains('images')) database.createObjectStore('images', { keyPath: 'id' });
+            if (!database.objectStoreNames.contains('files')) database.createObjectStore('files', { keyPath: 'id' });
         };
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
@@ -111,6 +114,31 @@ async function getImage(id) {
     const database = await openDb();
     return requestPromise(database.transaction('images').objectStore('images').get(id));
 }
+async function putFile(id, blob) {
+    const database = await openDb();
+    const tx = database.transaction('files', 'readwrite');
+    tx.objectStore('files').put({ id, blob });
+    return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+}
+async function getFile(id) {
+    const database = await openDb();
+    const rec = await requestPromise(database.transaction('files').objectStore('files').get(id));
+    return rec && rec.blob;
+}
+async function removeFile(id) {
+    const database = await openDb();
+    const tx = database.transaction('files', 'readwrite');
+    tx.objectStore('files').delete(id);
+    return new Promise((resolve, reject) => { tx.oncomplete = () => resolve(); tx.onerror = () => reject(tx.error); });
+}
+async function bookSize(book) {
+    let n = (book.pdfBytes || 0) + (book.text || '').length * 2;
+    for (const p of (book.practical || [])) {
+        try { const r = await getImage(p.imageId); if (r && r.blob) n += r.blob.size; } catch (e) { /* ignore */ }
+    }
+    return n;
+}
+function fmtMB(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
 async function allImages() {
     const database = await openDb();
     return requestPromise(database.transaction('images').objectStore('images').getAll());
@@ -638,6 +666,7 @@ function openAddBook() {
     let extracted = '';
     let figs = [];
     let pageStarts = [];
+    let pdfFile = null;
     $('#book-file').onchange = async (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -655,6 +684,7 @@ function openAddBook() {
         }
         try {
             status.textContent = 'بيفتح الملف…';
+            pdfFile = file;
             const buffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
             let text = '';
@@ -713,6 +743,14 @@ function openAddBook() {
         book.mcqs = generated.mcqs;
         book.written = generated.written;
         book.practical = [];
+        book.schema = SCHEMA;
+        if (text === extracted && pageStarts.length) book.pageStarts = pageStarts;
+        if (text === extracted && pdfFile) {
+            book.srcName = pdfFile.name;
+            if (pdfFile.size <= MAX_PDF_BYTES) {
+                try { await putFile(book.id, pdfFile); book.pdfBytes = pdfFile.size; } catch (e) { /* storage full: continue without the PDF */ }
+            }
+        }
         for (const fig of figs) {
             const imageId = uid();
             await putImage({ id: imageId, blob: fig.blob });
@@ -748,6 +786,7 @@ function renderBook(id) {
         <div class="card">
             <div class="muted small">${book.cards.length} بطاقة · ${book.mcqs.length} سؤال · ${counts.writ} مكتوب · ${counts.pracs} عملي · ${counts.mastered} متقن</div>
             <h2 style="margin-top:6px">${esc(book.title)}</h2>
+            <div class="muted small" id="size-line"></div>
             ${(book.lectures || []).length > 1 ? `
             <div class="field" style="margin:12px 0 4px">
                 <label for="lec-select">المحاضرة / الفصل</label>
@@ -771,7 +810,7 @@ function renderBook(id) {
                 <input type="file" id="rescan-file" accept="application/pdf,.pdf" hidden>
             </div>
             <div class="btn-row" style="margin-top:10px">
-                <button class="btn ghost" id="regen">ولّد تاني</button>
+                <button class="btn ghost" id="regen">حدّث الأسئلة (بيحافظ على اللي راجعته)</button>
                 <button class="btn danger" id="delete-book">امسح الكتاب</button>
             </div>
         </div>
@@ -813,25 +852,26 @@ function renderBook(id) {
     $('#add-prac').onclick = () => openAddPractical(book);
     renderPracList(book);
     renderPending(book);
-    $('#rescan-figs').onclick = () => $('#rescan-file').click();
+    bookSize(book).then((n) => { const el = $('#size-line'); if (el) el.textContent = 'المساحة على جهازك: ' + fmtMB(n) + (book.pdfBytes ? ' (الـPDF محفوظ، مش محتاج تختاره تاني)' : ' (الـPDF مش محفوظ: اضغط أعد سحب الصور مرة واختاره وهيتحفظ)'); });
+    $('#rescan-figs').onclick = async () => {
+        const stored = await getFile(book.id).catch(() => null);
+        if (stored) rescanFigures(book, stored); else $('#rescan-file').click();
+    };
     $('#rescan-file').onchange = (event) => rescanFigures(book, event.target.files && event.target.files[0]);
     $('#study-cards').onclick = () => startSession('cards', book.id);
     $('#study-mcqs').onclick = () => startSession('mcqs', book.id);
     $('#delete-book').onclick = async () => {
         if (!confirm('تمسح "' + book.title + '" وكل بطاقاته وأسئلته؟')) return;
         for (const p of (book.practical || [])) await removeImage(p.imageId);
+        await removeFile(book.id).catch(() => {});
         await removeBook(book.id);
         state.books = state.books.filter((entry) => entry.id !== book.id);
         location.hash = '#/';
         render();
     };
     $('#regen').onclick = async () => {
-        const generated = generateAll(book, state.settings);
-        book.cards = generated.cards;
-        book.mcqs = generated.mcqs;
-        book.written = generated.written;
-        await saveBook(book);
-        toast('اتولّد: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال');
+        await upgradeBook(book, true);
+        toast('اتحدّث: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال و' + (book.written || []).length + ' مكتوب. اللي راجعته اتحفظ.');
         render();
     };
 }
@@ -953,6 +993,9 @@ function renderSettings() {
                 <button class="btn" id="import">استورد نسخة</button>
             </div>
             <input type="file" id="import-file" accept="application/json" hidden>
+            <div id="size-list" class="muted small" style="margin-top:10px"></div>
+            <button class="btn" id="upd-now" style="margin-top:10px">حدّث التطبيق دلوقتي (النسخة ${APP_VERSION})</button>
+            <p class="muted small">التحديث مش بيمسح كتبك ولا صورك.</p>
             <button class="btn danger" id="wipe" style="margin-top:10px">امسح كل البيانات</button>
         </div>
         <div class="card">
@@ -1010,6 +1053,13 @@ function renderSettings() {
         }
     };
 
+    (async () => {
+        let total = 0; const rows = [];
+        for (const b of state.books) { const n = await bookSize(b); total += n; rows.push(esc(b.title) + ': ' + fmtMB(n)); }
+        const el = $('#size-list');
+        if (el) el.innerHTML = rows.join('<br>') + (rows.length ? '<br>الإجمالي: ' + fmtMB(total) : '');
+    })();
+    $('#upd-now').onclick = async () => { toast('بيتأكد من التحديث…'); if (await checkForUpdate(true)) applyUpdate(); };
     $('#wipe').onclick = async () => {
         if (!confirm('هتمسح كل الكتب والبطاقات والأسئلة من الجهاز. متأكد؟')) return;
         for (const rec of await allImages()) await removeImage(rec.id);
@@ -1221,6 +1271,25 @@ function renderSession() {
 }
 
 /* ---------------- boot ---------------- */
+const itemKey = (i) => String(i.front || i.q || i.stem || '').replace(/\s+/g, ' ').trim().toLowerCase();
+const reviewed = (i) => (i.seen || 0) > 0 || (i.box || 0) > 0 || i.kind === 'manual' || i.userLabel || i.source === 'manual';
+// Regenerate with the current generator but keep everything the user touched.
+async function upgradeBook(book, regenerate) {
+    if (!book.lectures || !book.lectures.length) book.lectures = splitLectures(book.text || '', book.pageStarts || []);
+    if (regenerate) {
+        const gen = generateAll(book, state.settings);
+        ['cards', 'mcqs', 'written'].forEach((k) => {
+            const old = book[k] || [];
+            const kept = old.filter(reviewed);
+            const keys = new Set(kept.map(itemKey));
+            const fresh = gen[k].filter((i) => !keys.has(itemKey(i)));
+            book[k] = kept.concat(fresh);
+        });
+    }
+    book.schema = SCHEMA;
+    await saveBook(book);
+}
+
 async function boot() {
     try {
         state.settings = await getMeta('settings', state.settings);
@@ -1234,6 +1303,11 @@ async function boot() {
                     if (/^إيه اللي في الشكل ده/.test(p.q || '')) { p.q = 'اتأمل الصورة وفتكر: إيه هي وإيه أهم حاجة عنها؟ (صفحة ' + p.page + ')'; changed = true; }
                 }
             });
+            if ((book.schema || 0) < SCHEMA) {
+                if (!book.lectures || !book.lectures.length) book.lectures = splitLectures(book.text || '', book.pageStarts || []);
+                book.schema = SCHEMA;
+                changed = true;
+            }
             if (changed) await saveBook(book);
         }
     } catch (error) {
@@ -1259,9 +1333,48 @@ document.addEventListener('click', async (event) => {
 window.addEventListener('hashchange', render);
 boot();
 
+const APP_VERSION = 'v5';
+function showUpdateBanner() {
+    if (document.getElementById('upd-banner')) return;
+    const bar = document.createElement('div');
+    bar.id = 'upd-banner';
+    bar.innerHTML = '<span>فيه نسخة أحدث من التطبيق</span><button type="button">حدّث دلوقتي</button>';
+    bar.querySelector('button').onclick = () => applyUpdate();
+    document.body.appendChild(bar);
+}
+async function applyUpdate() {
+    try {
+        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+        await Promise.all(regs.map((r) => r.unregister()));
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (e) {}
+    location.reload();
+}
+async function checkForUpdate(manual) {
+    try {
+        const res = await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' });
+        const m = /medstudy-(v\d+)/.exec(await res.text());
+        if (m && m[1] !== APP_VERSION) { showUpdateBanner(); return true; }
+        if (manual) toast('أنت على أحدث نسخة (' + APP_VERSION + ').');
+    } catch (e) {
+        if (manual) toast('مقدرتش أتأكد. اتأكد من النت.');
+    }
+    return false;
+}
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+    window.addEventListener('load', async () => {
+        try {
+            const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+            reg.update().catch(() => {});
+        } catch (e) {}
+        checkForUpdate(false);
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+            checkForUpdate(false);
+            navigator.serviceWorker.getRegistration().then((r) => r && r.update()).catch(() => {});
+        }
     });
 }
 
@@ -1590,13 +1703,16 @@ async function scanPdfFigures(file, onStatus) {
     const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
     const seen = new Set();
     const figs = [];
-    for (let n = 1; n <= pdf.numPages && figs.length < MAX_FIGS; n += 1) {
+    const pageTexts = [];
+    for (let n = 1; n <= pdf.numPages; n += 1) {
         onStatus('بيسحب الصور: صفحة ' + n + ' من ' + pdf.numPages + ' (' + figs.length + ' صورة)');
         const page = await pdf.getPage(n);
         const content = await page.getTextContent();
+        pageTexts.push(content.items.map((it) => it.str).join(' '));
+        if (figs.length >= MAX_FIGS) continue;
         try { figs.push(...(await extractFigures(page, n, content, seen)).figs); } catch (error) { /* skip page */ }
     }
-    return figs;
+    return { figs, pageTexts };
 }
 
 /* ---------------- written questions ---------------- */
@@ -1704,12 +1820,30 @@ async function renderPending(book) {
     if (list.length > 15) box.insertAdjacentHTML('beforeend', '<p class="muted small">وفيه ' + (list.length - 15) + ' كمان بعد ما تخلص دول.</p>');
 }
 
+function computePageStarts(text, pageTexts) {
+    const starts = [];
+    let from = 0;
+    for (const t of pageTexts) {
+        const probe = t.replace(/\s+/g, ' ').trim().slice(0, 40);
+        let idx = probe.length >= 15 ? text.indexOf(probe, from) : -1;
+        if (idx < 0) idx = from;
+        starts.push(idx);
+        from = idx;
+    }
+    return starts;
+}
+
 async function rescanFigures(book, file) {
     if (!file) return;
     if (typeof pdfjsLib === 'undefined') { toast('قارئ الـPDF مش متحمّل (محتاج نت)'); return; }
-    if (!confirm('هيتمسح الصور اللي اتسحبت قبل كده من الـPDF (إلا اللي كتبتلها تسمية بنفسك) وتتسحب تاني بالطريقة الأحسن. نكمل؟')) return;
+    if (!confirm('هيتمسح الصور اللي اتسحبت قبل كده من الـPDF (إلا اللي كتبتلها تسمية بنفسك) وتتسحب تاني بالطريقة الأحسن. بطاقاتك وتقييماتك مش هتتأثر. نكمل؟')) return;
     try {
-        const figs = await scanPdfFigures(file, (m) => toast(m, 4000));
+        const res = await scanPdfFigures(file, (m) => toast(m, 4000));
+        const figs = res.figs;
+        if (!book.pdfBytes && file.size <= MAX_PDF_BYTES) {
+            try { await putFile(book.id, file); book.pdfBytes = file.size; book.srcName = file.name || book.srcName; } catch (e) { /* storage full */ }
+        }
+        if (!(book.pageStarts && book.pageStarts.length) && res.pageTexts.length) book.pageStarts = computePageStarts(book.text || '', res.pageTexts);
         const keep = [];
         for (const p of (book.practical || [])) {
             if (p.source === 'pdf' && !p.userLabel) { await removeImage(p.imageId); urlCache.delete(p.imageId); } else keep.push(p);
@@ -1720,8 +1854,7 @@ async function rescanFigures(book, file) {
             await putImage({ id: imageId, blob: fig.blob });
             const item = pracFromFig(fig, undefined);
             item.imageId = imageId;
-            const lecs = book.lectures || [];
-            if (lecs.length > 1 && book.pageStarts) item.lec = lecForPage(book, fig.page, book.pageStarts);
+            if ((book.lectures || []).length > 1 && book.pageStarts) item.lec = lecForPage(book, fig.page, book.pageStarts);
             book.practical.push(item);
         }
         await saveBook(book);
@@ -1794,4 +1927,4 @@ function openViewer(url, pins, shown) {
     document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } });
     el._state = st;
     el.id = 'viewer';
-             }
+                                                          }
