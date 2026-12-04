@@ -373,3 +373,6 @@ table.list td:last-child, table.list th:last-child { text-align: end; }
 
 .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 8px; font-weight: 400 !important; }
 .check input { margin-top: 3px; }
+
+#my-answer { min-height: 110px; margin-top: 10px; }
+select { appearance: auto; }
