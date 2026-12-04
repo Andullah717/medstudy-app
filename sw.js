@@ -1,4 +1,4 @@
-const CACHE = 'medstudy-v1';
+const CACHE = 'medstudy-v2';
 const SHELL = [
     './',
     './index.html',
