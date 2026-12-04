@@ -146,11 +146,18 @@ function autoLevel(text) {
 function getLevel(item, kind) {
     if (item.level) return item.level;
     if (kind === 'prac') return 'medium';
+    if (kind === 'writ') return autoLevel(item.model);
     return autoLevel(kind === 'mcq' ? item.why : item.back);
 }
 function passLevel(item, kind) {
     return state.level === 'all' || getLevel(item, kind) === state.level;
 }
+function curLec(bookId) { return state.lecSel && state.lecSel.book === bookId ? state.lecSel.lec : 'all'; }
+function lecOk(item, bookId) { return !bookId || curLec(bookId) === 'all' || item.lec === curLec(bookId); }
+function lecCount(book, lecId) {
+    return ['cards', 'mcqs', 'written', 'practical'].reduce((n, k) => n + (book[k] || []).filter((i) => i.lec === lecId).length, 0);
+}
+function pass(item, kind, bookId) { return passLevel(item, kind) && lecOk(item, bookId); }
 function levelChips() {
     const all = [['all', 'الكل']].concat(LEVELS.map((l) => [l, LEVEL_LABEL[l]]));
     return '<div class="chips" role="group" aria-label="الصعوبة">' + all.map(([key, label]) =>
@@ -183,6 +190,7 @@ const state = {
     books: [],
     settings: { cardsPerBook: 80, mcqsPerBook: 50, examDate: '' },
     level: 'all',
+    lecSel: null,
     session: null,
 };
 
@@ -361,7 +369,87 @@ function generateForBook(book, settings) {
         }
     }
 
-    return { cards, mcqs };
+    const written = [];
+    const maxWritten = settings.writtenPerBook || 25;
+    const lower = sentences.map((x) => x.toLowerCase());
+    const seenTerms = new Set();
+    const termSource = definitions.map((d) => d.term).concat(candidates.map((c) => c.term));
+    for (const term of termSource) {
+        if (written.length >= maxWritten) break;
+        const key = term.toLowerCase();
+        if (seenTerms.has(key)) continue;
+        seenTerms.add(key);
+        const hits = [];
+        lower.forEach((x, i) => { if (x.includes(key)) hits.push(sentences[i]); });
+        if (!hits.length) continue;
+        const model = hits.slice(0, 3).join(' ');
+        const essay = hits.length >= 2;
+        written.push({
+            id: uid(),
+            q: essay ? 'اشرح بالتفصيل: ' + term : 'عرّف: ' + term,
+            model,
+            kind: essay ? 'essay' : 'short',
+            level: essay ? (hits.length >= 3 ? 'hard' : 'medium') : autoLevel(model),
+            box: 0, due: todayISO(), seen: 0,
+        });
+    }
+
+    return { cards, mcqs, written };
+}
+
+/* ---------------- lectures ---------------- */
+function splitLectures(text, pageStarts) {
+    const total = text.length;
+    const re = /(?:^|\n|\s)(Chapter|Lecture|Unit|Section|Week|الفصل|المحاضرة|محاضرة|الباب)\s+(\d{1,3})\b[\s:.\-–—]*([^\n]{0,70})/gi;
+    const hits = [];
+    let expected = null;
+    let match;
+    while ((match = re.exec(text)) !== null) {
+        const num = parseInt(match[2], 10);
+        if (expected === null ? num > 3 : num !== expected) continue;
+        expected = num + 1;
+        const rest = (match[3] || '').split(/\s+/).slice(0, 5).join(' ').replace(/[.:,;]+$/, '');
+        hits.push({ idx: match.index + (match[0].match(/^\s/) ? 1 : 0), title: match[1] + ' ' + num + (rest ? ' - ' + rest : '') });
+    }
+    let parts = [];
+    if (hits.length >= 2) {
+        if (hits[0].idx > 800) parts.push({ title: 'مقدمة', start: 0, end: hits[0].idx });
+        hits.forEach((h, i) => parts.push({ title: h.title, start: h.idx, end: i + 1 < hits.length ? hits[i + 1].idx : total }));
+    } else {
+        const words = text.split(/\s+/).length;
+        if (words > 4500) {
+            const chunks = Math.round(words / 2500);
+            const size = Math.ceil(total / chunks);
+            for (let i = 0; i < chunks; i += 1) parts.push({ title: 'جزء ' + (i + 1), start: i * size, end: Math.min(total, (i + 1) * size) });
+        } else {
+            parts.push({ title: 'الكتاب كله', start: 0, end: total });
+        }
+    }
+    return parts.map((p) => ({ id: uid(), title: p.title, start: p.start, end: p.end, text: text.slice(p.start, p.end) }));
+}
+
+function lecForPage(book, page, pageStarts) {
+    if (!pageStarts || !pageStarts.length || !book.lectures) return undefined;
+    const offset = pageStarts[Math.min(page, pageStarts.length) - 1] || 0;
+    const lec = book.lectures.find((l) => offset >= l.start && offset < l.end) || book.lectures[book.lectures.length - 1];
+    return lec && lec.id;
+}
+
+function generateAll(book, settings) {
+    const lectures = book.lectures && book.lectures.length ? book.lectures : [{ id: 'all', title: 'الكتاب كله', text: book.text }];
+    const totalLen = lectures.reduce((n, l) => n + l.text.length, 0) || 1;
+    const out = { cards: [], mcqs: [], written: [] };
+    lectures.forEach((lec) => {
+        const share = lectures.length === 1 ? 1 : Math.max(0.05, lec.text.length / totalLen);
+        const scaled = {
+            cardsPerBook: Math.max(6, Math.round(settings.cardsPerBook * share)),
+            mcqsPerBook: Math.max(4, Math.round(settings.mcqsPerBook * share)),
+            writtenPerBook: Math.max(3, Math.round((settings.writtenPerBook || 25) * share)),
+        };
+        const g = generateForBook({ text: lec.text }, scaled);
+        ['cards', 'mcqs', 'written'].forEach((k) => g[k].forEach((item) => { item.lec = lec.id; out[k].push(item); }));
+    });
+    return out;
 }
 
 /* ---------------- counts ---------------- */
@@ -372,9 +460,11 @@ function bookCounts(book) {
     const dueCards = cards.filter((card) => (card.due || today) <= today).length;
     const dueMcqs = mcqs.filter((mcq) => (mcq.due || today) <= today).length;
     const pracs = book.practical || [];
+    const writs = book.written || [];
+    const dueWrits = writs.filter((w) => (w.due || today) <= today).length;
     const duePracs = pracs.filter((p) => (p.due || today) <= today).length;
     const mastered = cards.filter((card) => (card.box || 0) >= 4).length;
-    return { cards: cards.length, mcqs: mcqs.length, pracs: pracs.length, due: dueCards + dueMcqs + duePracs, dueCards, dueMcqs, duePracs, mastered };
+    return { cards: cards.length, mcqs: mcqs.length, pracs: pracs.length, writ: writs.length, due: dueCards + dueMcqs + duePracs + dueWrits, dueCards, dueMcqs, duePracs, mastered };
 }
 
 function totalCounts() {
@@ -383,10 +473,11 @@ function totalCounts() {
         acc.cards += counts.cards;
         acc.mcqs += counts.mcqs;
         acc.pracs += counts.pracs;
+        acc.writ += counts.writ;
         acc.due += counts.due;
         acc.mastered += counts.mastered;
         return acc;
-    }, { cards: 0, mcqs: 0, pracs: 0, due: 0, mastered: 0 });
+    }, { cards: 0, mcqs: 0, pracs: 0, writ: 0, due: 0, mastered: 0 });
 }
 
 /* ---------------- scheduling ---------------- */
@@ -523,6 +614,7 @@ function openAddBook() {
                 <label for="book-file">ملف الكتاب (PDF أو TXT)</label>
                 <input type="file" id="book-file" accept=".pdf,.txt,text/plain,application/pdf" class="file-drop">
                 <p class="muted small" id="file-status"></p>
+                <label class="check"><input type="checkbox" id="want-lec" checked> قسّم الكتاب لمحاضرات/فصول تلقائي</label>
                 <label class="check"><input type="checkbox" id="want-figs" checked> اسحب الصور والأشكال من الـPDF واعمل منها أسئلة عملي</label>
             </div>
             <div class="field">
@@ -543,6 +635,7 @@ function openAddBook() {
 
     let extracted = '';
     let figs = [];
+    let pageStarts = [];
     $('#book-file').onchange = async (event) => {
         const file = event.target.files && event.target.files[0];
         if (!file) return;
@@ -564,6 +657,7 @@ function openAddBook() {
             const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
             let text = '';
             figs = [];
+            pageStarts = [];
             const seenImages = new Set();
             const wantFigs = $('#want-figs').checked && pdfjsLib.OPS;
             let scannedPages = 0;
@@ -571,6 +665,7 @@ function openAddBook() {
                 status.textContent = 'بيقرا صفحة ' + pageNumber + ' من ' + pdf.numPages + '…';
                 const page = await pdf.getPage(pageNumber);
                 const content = await page.getTextContent();
+                pageStarts.push(text.length);
                 text += content.items.map((item) => item.str).join(' ') + '\n';
                 if (wantFigs && figs.length < MAX_FIGS) {
                     try {
@@ -610,15 +705,17 @@ function openAddBook() {
             cards: [],
             mcqs: [],
         };
-        const generated = generateForBook(book, state.settings);
+        book.lectures = $('#want-lec').checked ? splitLectures(text, text === extracted ? pageStarts : []) : [{ id: uid(), title: 'الكتاب كله', start: 0, end: text.length, text }];
+        const generated = generateAll(book, state.settings);
         book.cards = generated.cards;
         book.mcqs = generated.mcqs;
+        book.written = generated.written;
         book.practical = [];
         for (const fig of figs) {
             const imageId = uid();
             await putImage({ id: imageId, blob: fig.blob });
             book.practical.push({
-                id: uid(), imageId, source: 'pdf', page: fig.page,
+                id: uid(), imageId, source: 'pdf', page: fig.page, lec: lecForPage(book, fig.page, text === extracted ? pageStarts : []),
                 q: 'إيه اللي في الشكل ده؟ (صفحة ' + fig.page + ')',
                 a: fig.caption || ('مفيش caption اتلقى. راجع صفحة ' + fig.page + ' في الكتاب.'),
                 pins: [], level: fig.caption ? 'medium' : 'hard', box: 0, due: todayISO(), seen: 0,
@@ -627,7 +724,7 @@ function openAddBook() {
         await saveBook(book);
         state.books.push(book);
         close();
-        toast('اتضاف: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال' + (book.practical.length ? ' و' + book.practical.length + ' صورة' : ''));
+        toast('اتضاف: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال و' + book.written.length + ' مكتوب' + (book.practical.length ? ' و' + book.practical.length + ' صورة' : ''));
         location.hash = '#/book/' + book.id;
         render();
     };
@@ -643,8 +740,16 @@ function renderBook(id) {
 
     $('#main').innerHTML = `
         <div class="card">
-            <div class="muted small">${book.cards.length} بطاقة · ${book.mcqs.length} سؤال · ${counts.pracs} عملي · ${counts.mastered} متقن</div>
+            <div class="muted small">${book.cards.length} بطاقة · ${book.mcqs.length} سؤال · ${counts.writ} مكتوب · ${counts.pracs} عملي · ${counts.mastered} متقن</div>
             <h2 style="margin-top:6px">${esc(book.title)}</h2>
+            ${(book.lectures || []).length > 1 ? `
+            <div class="field" style="margin:12px 0 4px">
+                <label for="lec-select">المحاضرة / الفصل</label>
+                <select id="lec-select">
+                    <option value="all">كل المحاضرات (مراجعة نهائية للكتاب)</option>
+                    ${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(l.title) + ' (' + lecCount(book, l.id) + ')</option>').join('')}
+                </select>
+            </div>` : ''}
             <div class="muted small" style="margin:10px 0 6px">الصعوبة</div>
             ${levelChips()}
             <div class="btn-row">
@@ -652,8 +757,10 @@ function renderBook(id) {
                 <button class="btn" id="study-mcqs">امتحان${counts.dueMcqs ? ' (' + counts.dueMcqs + ')' : ''}</button>
             </div>
             <div class="btn-row" style="margin-top:10px">
+                <button class="btn" id="study-writ">مكتوب (${counts.writ})</button>
                 <button class="btn" id="study-prac">عملي (${counts.pracs})</button>
                 <button class="btn" id="add-prac">+ صورة عملي</button>
+                <button class="btn" id="add-writ">+ سؤال مكتوب</button>
             </div>
             <div class="btn-row" style="margin-top:10px">
                 <button class="btn ghost" id="regen">ولّد تاني</button>
@@ -663,6 +770,12 @@ function renderBook(id) {
         <div class="card">
             <h3>أسئلة عملي (${counts.pracs})</h3>
             <div id="prac-list">${(book.practical || []).length ? '' : '<p class="muted small">ضيف صورة (سلايد، ECG، عينة) واكتب عليها أسئلة. الإجابات بتتخبى لحد ما تعرضها.</p>'}</div>
+        </div>
+        <div class="card">
+            <h3>أسئلة مكتوبة (${counts.writ})</h3>
+            <div>${(book.written || []).length ? (book.written || []).filter((w) => lecOk(w, book.id)).slice(0, 8).map((w) => `
+                <p class="muted small" style="margin-bottom:8px"><bdi>${esc(w.q)}</bdi> <span class="lvl" data-lv="${getLevel(w, 'writ')}">${LEVEL_LABEL[getLevel(w, 'writ')]}</span></p>
+            `).join('') : '<p class="muted small">مفيش أسئلة مكتوبة لسه. اضغط "ولّد تاني" أو ضيف سؤالك بنفسك.</p>'}</div>
         </div>
         <div class="card">
             <h3>بطاقات (${book.cards.length})</h3>
@@ -679,6 +792,10 @@ function renderBook(id) {
     `;
 
     bindChips();
+    const lecSelect = $('#lec-select');
+    if (lecSelect) lecSelect.onchange = () => { state.lecSel = { book: book.id, lec: lecSelect.value }; render(); };
+    $('#study-writ').onclick = () => startSession('written', book.id);
+    $('#add-writ').onclick = () => openAddWritten(book);
     $('#study-prac').onclick = () => startSession('practical', book.id);
     $('#add-prac').onclick = () => openAddPractical(book);
     renderPracList(book);
@@ -693,9 +810,10 @@ function renderBook(id) {
         render();
     };
     $('#regen').onclick = async () => {
-        const generated = generateForBook(book, state.settings);
+        const generated = generateAll(book, state.settings);
         book.cards = generated.cards;
         book.mcqs = generated.mcqs;
+        book.written = generated.written;
         await saveBook(book);
         toast('اتولّد: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال');
         render();
@@ -718,6 +836,7 @@ function renderReview() {
             <div class="btn-row" style="margin-top:12px">
                 <button class="btn primary" id="final-review" ${counts.due === 0 ? 'disabled' : ''}>مراجعة شاملة</button>
                 <button class="btn" id="final-exam">امتحان شامل</button>
+                <button class="btn" id="final-writ" ${counts.writ === 0 ? 'disabled' : ''}>مكتوب شامل</button>
                 <button class="btn" id="final-prac" ${counts.pracs === 0 ? 'disabled' : ''}>عملي شامل</button>
             </div>
             <p class="muted small" style="margin-top:10px">المراجعة الشاملة بتخلط البطاقات المستحقة من كل الكتب. الامتحان بياخد أسئلة من كل الكتب.</p>
@@ -734,6 +853,8 @@ function renderReview() {
     `;
 
     bindChips();
+    const writButton = $('#final-writ');
+    if (writButton) writButton.onclick = () => startSession('written', null);
     const pracButton = $('#final-prac');
     if (pracButton) pracButton.onclick = () => startSession('practical', null);
     const finalButton = $('#final-review');
@@ -755,6 +876,7 @@ function renderSchedule() {
             (book.cards || []).forEach((card) => { if ((card.due || today) === day) count += 1; });
             (book.mcqs || []).forEach((mcq) => { if ((mcq.due || today) === day) count += 1; });
             (book.practical || []).forEach((p) => { if ((p.due || today) === day) count += 1; });
+            (book.written || []).forEach((w) => { if ((w.due || today) === day) count += 1; });
         });
         forecast.push({ day, count });
     }
@@ -901,16 +1023,19 @@ function startSession(mode, bookId) {
     if (mode === 'cards' || mode === 'final') {
         books.forEach((book) => {
             (book.cards || []).forEach((card) => {
-                if ((card.due || today) <= today && passLevel(card, 'card')) items.push({ type: 'card', book, item: card });
+                if ((card.due || today) <= today && pass(card, 'card', bookId)) items.push({ type: 'card', book, item: card });
+            });
+            if (mode === 'final') (book.written || []).forEach((w) => {
+                if ((w.due || today) <= today && pass(w, 'writ', bookId)) items.push({ type: 'writ', book, item: w });
             });
             if (mode === 'final') (book.practical || []).forEach((p) => {
-                if ((p.due || today) <= today && passLevel(p, 'prac')) items.push({ type: 'prac', book, item: p });
+                if ((p.due || today) <= today && pass(p, 'prac', bookId)) items.push({ type: 'prac', book, item: p });
             });
         });
         items = shuffle(items).slice(0, 40);
         if (items.length === 0 && mode === 'cards') {
             books.forEach((book) => {
-                (book.cards || []).forEach((card) => { if (passLevel(card, 'card')) items.push({ type: 'card', book, item: card }); });
+                (book.cards || []).forEach((card) => { if (pass(card, 'card', bookId)) items.push({ type: 'card', book, item: card }); });
             });
             items = shuffle(items).slice(0, 20);
         }
@@ -918,14 +1043,21 @@ function startSession(mode, bookId) {
 
     if (mode === 'mcqs' || mode === 'finalExam') {
         books.forEach((book) => {
-            (book.mcqs || []).forEach((mcq) => { if (passLevel(mcq, 'mcq')) items.push({ type: 'mcq', book, item: mcq }); });
+            (book.mcqs || []).forEach((mcq) => { if (pass(mcq, 'mcq', bookId)) items.push({ type: 'mcq', book, item: mcq }); });
         });
         items = shuffle(items).slice(0, mode === 'finalExam' ? 20 : 12);
     }
 
+    if (mode === 'written') {
+        books.forEach((book) => {
+            (book.written || []).forEach((w) => { if (pass(w, 'writ', bookId)) items.push({ type: 'writ', book, item: w }); });
+        });
+        items = shuffle(items).slice(0, 15);
+    }
+
     if (mode === 'practical') {
         books.forEach((book) => {
-            (book.practical || []).forEach((p) => { if (passLevel(p, 'prac')) items.push({ type: 'prac', book, item: p }); });
+            (book.practical || []).forEach((p) => { if (pass(p, 'prac', bookId)) items.push({ type: 'prac', book, item: p }); });
         });
         items = shuffle(items).slice(0, 20);
     }
@@ -953,7 +1085,7 @@ function startSession(mode, bookId) {
 function renderSession() {
     const session = state.session;
     if (!session) { location.hash = '#/review'; return; }
-    setTitle(session.mode === 'cards' || session.mode === 'final' ? 'مراجعة بطاقات' : session.mode === 'practical' ? 'عملي' : 'امتحان');
+    setTitle(session.mode === 'cards' || session.mode === 'final' ? 'مراجعة بطاقات' : session.mode === 'practical' ? 'عملي' : session.mode === 'written' ? 'أسئلة مكتوبة' : 'امتحان');
     setBack(true);
 
     const main = $('#main');
@@ -964,7 +1096,7 @@ function renderSession() {
         main.innerHTML = `
             <div class="card center">
                 <div class="summary-num">${session.right}/${total}</div>
-                <p class="muted">${session.mode === 'cards' || session.mode === 'final' ? 'بطاقة اتعرضت' : 'سؤال'}</p>
+                <p class="muted">${session.mode === 'cards' || session.mode === 'final' || session.mode === 'written' || session.mode === 'practical' ? 'اتراجع' : 'سؤال'}</p>
                 ${total ? `<p>نسبة الصح <strong>${percent}%</strong></p>` : ''}
                 <button class="btn primary" id="session-done">خلصت</button>
             </div>
@@ -1010,6 +1142,11 @@ function renderSession() {
                 renderSession();
             };
         });
+        return;
+    }
+
+    if (current.type === 'writ') {
+        renderWrittenSession(session, current, progress);
         return;
     }
 
@@ -1238,6 +1375,7 @@ function openAddPractical(book) {
             id: uid(),
             imageId,
             q: ($('#prac-q').value || '').trim(),
+            lec: curLec(book.id) !== 'all' ? curLec(book.id) : undefined,
             a: answer,
             pins: pins.map((pin) => ({ x: pin.x, y: pin.y, a: (pin.a || '').trim() })),
             level: $('#prac-level').value,
@@ -1358,4 +1496,78 @@ async function extractFigures(page, pageNumber, textContent, seenImages) {
         if (figs.length + 0 >= 6) break;
     }
     return { figs, scanned };
-               }
+}
+
+
+/* ---------------- written questions ---------------- */
+function openAddWritten(book) {
+    const modal = $('#modal');
+    modal.hidden = false;
+    modal.innerHTML = `
+        <div class="sheet">
+            <div class="sheet-head">
+                <h2>سؤال مكتوب</h2>
+                <button class="close-x" type="button" id="close-sheet" aria-label="قفل">×</button>
+            </div>
+            <div class="field"><label for="w-q">السؤال</label><input type="text" id="w-q" dir="auto" placeholder="مثال: اشرح الـFrank-Starling law"></div>
+            <div class="field"><label for="w-a">الإجابة النموذجية</label><textarea id="w-a" dir="auto" placeholder="الإجابة اللي هتظهرلك بعد ما تكتب إجابتك"></textarea></div>
+            ${(book.lectures || []).length > 1 ? `<div class="field"><label for="w-lec">المحاضرة</label><select id="w-lec">${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(l.title) + '</option>').join('')}</select></div>` : ''}
+            <div class="field"><label for="w-level">الصعوبة</label><select id="w-level"><option value="easy">سهل</option><option value="medium" selected>متوسط</option><option value="hard">صعب</option></select></div>
+            <div class="btn-row"><button class="btn primary" id="save-writ" type="button">احفظ</button><button class="btn ghost" id="cancel-writ" type="button">إلغاء</button></div>
+        </div>`;
+    const close = () => { modal.hidden = true; modal.innerHTML = ''; };
+    $('#close-sheet').onclick = close;
+    $('#cancel-writ').onclick = close;
+    $('#save-writ').onclick = async () => {
+        const q = ($('#w-q').value || '').trim();
+        const model = ($('#w-a').value || '').trim();
+        if (!q || !model) { toast('اكتب السؤال والإجابة النموذجية'); return; }
+        book.written = book.written || [];
+        const lecEl = $('#w-lec');
+        book.written.push({ id: uid(), q, model, kind: 'manual', level: $('#w-level').value, lec: lecEl ? lecEl.value : undefined, box: 0, due: todayISO(), seen: 0 });
+        await saveBook(book);
+        close();
+        toast('اتضاف سؤال مكتوب');
+        render();
+    };
+}
+
+function renderWrittenSession(session, current, progress) {
+    const w = current.item;
+    const lecTitle = (current.book.lectures || []).find((l) => l.id === w.lec);
+    const main = $('#main');
+    main.innerHTML = `
+        <div class="progress"><i style="width:${progress}%"></i></div>
+        <div class="muted small" style="margin-bottom:8px">${session.index + 1} من ${session.items.length} · ${esc(current.book.title)}${lecTitle && current.book.lectures.length > 1 ? ' · ' + esc(lecTitle.title) : ''} ${levelBadge(w, 'writ')}</div>
+        <div class="card">
+            <div class="stem" dir="auto">${esc(w.q)}</div>
+            <textarea id="my-answer" dir="auto" placeholder="اكتب إجابتك هنا (اختياري، مش بتتخزن)" ${session.flipped ? 'readonly' : ''}>${esc(session.draft || '')}</textarea>
+            ${session.flipped ? `
+                <div class="muted small" style="margin-top:12px">الإجابة النموذجية</div>
+                <div class="face back-face" dir="auto" style="text-align:start">${esc(w.model)}</div>
+                <div class="muted small">قارن إجابتك بالنموذج وقيّم نفسك:</div>
+                <div class="grade-row">
+                    <button class="btn" data-grade="again">مش فاكر</button>
+                    <button class="btn" data-grade="hard">بالعافية</button>
+                    <button class="btn primary" data-grade="good">فاكر</button>
+                </div>
+            ` : '<button class="btn primary" id="reveal" style="margin-top:12px">اعرض الإجابة النموذجية</button>'}
+        </div>`;
+    const area = $('#my-answer');
+    area.oninput = () => { session.draft = area.value; };
+    if (!session.flipped) {
+        $('#reveal').onclick = () => { session.draft = area.value; session.flipped = true; renderSession(); };
+    }
+    $$('[data-grade]').forEach((button) => {
+        button.onclick = async () => {
+            const grade = button.dataset.grade;
+            applyGrade(w, grade);
+            await saveBook(current.book);
+            if (grade === 'again') session.wrong += 1; else session.right += 1;
+            session.flipped = false;
+            session.draft = '';
+            session.index += 1;
+            renderSession();
+        };
+    });
+       }
