@@ -1,5 +1,5 @@
-const CACHE = 'medstudy-v5';
-const SHELL = ['./', './index.html', './app.js', './style.css', './manifest.webmanifest'];
+const CACHE = 'medstudy-v6';
+const SHELL = ['./', './index.html', './app.js', './questions.js', './bank.js', './style.css', './manifest.webmanifest'];
 const CDN = [
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',
