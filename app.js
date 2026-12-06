@@ -8,7 +8,7 @@
 const BOXES = [0, 1, 3, 7, 14, 30, 60];
 const DB_NAME = 'medstudy';
 const DB_VERSION = 3;
-const SCHEMA = 5;
+const SCHEMA = 6;
 const MAX_PDF_BYTES = 80 * 1024 * 1024;
 
 /* ---------------- helpers ---------------- */
@@ -214,6 +214,38 @@ async function setMeta(key, value) {
     });
 }
 
+/* turn one PDF page's text items into lines, keeping column gaps as " | " so
+   lists and tables survive instead of collapsing into one long line */
+function pageToText(content) {
+    const items = (content.items || []).filter((it) => it && typeof it.str === 'string' && it.str.trim());
+    const rows = [];
+    items.forEach((it) => {
+        const y = Math.round(it.transform[5]);
+        const x = it.transform[4];
+        let row = null;
+        for (let i = rows.length - 1; i >= 0 && i >= rows.length - 6; i -= 1) {
+            if (Math.abs(rows[i].y - y) <= 3) { row = rows[i]; break; }
+        }
+        if (!row) { row = { y, cells: [] }; rows.push(row); }
+        row.cells.push({ x, w: it.width || 0, s: it.str });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    return rows.map((row) => {
+        row.cells.sort((a, b) => a.x - b.x);
+        let out = '';
+        let prev = null;
+        row.cells.forEach((cell) => {
+            if (prev) {
+                const gap = cell.x - (prev.x + prev.w);
+                out += gap > 14 ? ' | ' : (gap > 1.5 ? ' ' : '');
+            }
+            out += cell.s;
+            prev = cell;
+        });
+        return out.replace(/[ \t]{2,}/g, ' ').trim();
+    }).filter(Boolean).join('\n');
+}
+
 /* ---------------- app state ---------------- */
 const state = {
     books: [],
@@ -223,107 +255,76 @@ const state = {
     session: null,
 };
 
+/* ---------------- curated bank ---------------- */
+function curatedBooks() {
+    const src = typeof CuratedBank !== 'undefined' ? CuratedBank : null;
+    return src && Array.isArray(src.books) ? src.books : [];
+}
+
+function curatedToBook(entry) {
+    return {
+        id: 'curated-' + entry.key,
+        title: entry.title,
+        curated: true,
+        curatedVersion: entry.version || 1,
+        addedAt: new Date('2026-01-01').toISOString(),
+        text: '',
+        lectures: [],
+        cards: [],
+        written: [],
+        practical: [],
+        mcqs: (entry.items || []).map((item) => finishGenerated({
+            id: item.id,
+            stem: item.stem,
+            options: item.options,
+            answer: item.answer,
+            why: item.why,
+            optionWhy: item.optionWhy,
+            topic: item.topic,
+            ref: entry.short + ' — صفحة ' + item.page,
+            source: 'curated',
+            gen: genVersion(),
+        })),
+        schema: SCHEMA,
+        gen: genVersion(),
+    };
+}
+
+async function seedCurated() {
+    for (const entry of curatedBooks()) {
+        const existing = state.books.find((b) => b.id === 'curated-' + entry.key);
+        if (!existing) {
+            const book = curatedToBook(entry);
+            await saveBook(book);
+            state.books.push(book);
+            continue;
+        }
+        if ((existing.curatedVersion || 0) !== (entry.version || 1) || !(existing.mcqs || []).length) {
+            const fresh = curatedToBook(entry);
+            // keep his review history for items that still exist
+            const history = new Map((existing.mcqs || []).map((m) => [m.id, m]));
+            fresh.mcqs = fresh.mcqs.map((m) => {
+                const old = history.get(m.id);
+                return old ? Object.assign({}, m, { box: old.box || 0, due: old.due, seen: old.seen || 0, right: old.right || 0, wrong: old.wrong || 0, level: old.level || 'medium' }) : m;
+            });
+            fresh.addedAt = existing.addedAt;
+            await saveBook(fresh);
+            state.books = state.books.map((b) => (b.id === fresh.id ? fresh : b));
+        }
+    }
+}
+
 /* ---------------- generation ---------------- */
 const STOP = new Set(('the a an and or of in on at to for with by from as is are was were be been being that this these those it its their his her ' +
     'which who whom whose when where why how not no can may might must should would could will shall do does did has have had also such than then there ' +
     'however therefore thus between within during after before above below more most less least other another each every both few many some any all').split(' '));
 
-function normalizeText(raw) {
-    return String(raw)
-        .replace(/\r/g, '\n')
-        .replace(/\u00ad/g, '')
-        .replace(/-\n/g, '')
-        .replace(/\n{2,}/g, '\n')
-        .replace(/[ \t]{2,}/g, ' ')
-        .split('\n')
-        .filter((line) => {
-            const trimmed = line.trim();
-            if (!trimmed) return false;
-            if (/^[\d\s.\-–—]+$/.test(trimmed)) return false;
-            if (/^(figure|table|fig\.)\s*[\d.]+/i.test(trimmed)) return false;
-            return true;
-        })
-        .join(' ')
-        .replace(/\s{2,}/g, ' ');
-}
 
-function splitSentences(text) {
-    return text
-        .split(/(?<=[.!?;])\s+(?=[A-Z0-9(])/)
-        .map((sentence) => sentence.trim())
-        .filter((sentence) => {
-            const words = sentence.split(/\s+/).length;
-            return words >= 8 && words <= 60 && sentence.length <= 400;
-        });
-}
 
-function looksLikeTerm(word) {
-    if (!word || word.length < 3) return false;
-    if (STOP.has(word.toLowerCase())) return false;
-    if (!/^[A-Za-zα-ωΑ-ΩβΒ]/.test(word)) return false;
-    return true;
-}
 
-function collectKeywords(sentences) {
-    const weights = new Map();
-    const add = (term, weight) => {
-        const clean = String(term || '').replace(/^[^A-Za-z\u0370-\u03ff]+|[^A-Za-z\u0370-\u03ff]+$/g, '').trim();
-        if (clean.length < 5 || clean.length > 40) return;
-        if (STOP.has(clean.toLowerCase())) return;
-        if (!looksLikeTerm(clean)) return;
-        weights.set(clean, (weights.get(clean) || 0) + weight);
-    };
 
-    sentences.forEach((sentence) => {
-        const phrasePattern = /\b([A-Z][a-z\u00c0-\u024f]{2,}(?:\s+[A-Z][a-z\u00c0-\u024f]{2,}){0,2})\b/g;
-        let match;
-        while ((match = phrasePattern.exec(sentence)) !== null) add(match[1], 2);
-        const longPattern = /\b([a-z\u00df-\u00ff]{8,})\b/g;
-        while ((match = longPattern.exec(sentence)) !== null) add(match[1], 1);
-    });
 
-    return Array.from(weights.entries())
-        .sort((a, b) => b[1] - a[1])
-        .map(([term]) => term);
-}
 
-function termForSentence(sentence, keywordSet, keywords) {
-    const words = sentence.split(/\s+/);
-    let best = null;
-    for (let index = 1; index < words.length; index += 1) {
-        const clean = words[index].replace(/^[("'\u201c\u201d]+|[)"'\u201c\u201d.,;:]+$/g, '');
-        if (clean.length < 5) continue;
-        if (keywordSet.has(clean)) {
-            const score = clean.length + (/^[A-Z]/.test(clean) ? 6 : 0);
-            if (!best || score > best.score) best = { term: clean, score };
-        }
-        if (index + 1 < words.length) {
-            const pair = clean + ' ' + words[index + 1].replace(/[^A-Za-z\u0370-\u03ff]+$/g, '');
-            if (keywordSet.has(pair)) {
-                const score = pair.length + 10;
-                if (!best || score > best.score) best = { term: pair, score };
-            }
-        }
-    }
-    if (best) return best.term;
-    const topPhrases = keywords.slice(0, 200).filter((term) => term.indexOf(' ') > 0);
-    return topPhrases.find((term) => sentence.indexOf(term) > 0) || null;
-}
-
-function definitionOf(sentence) {
-    const match = sentence.match(/^(.{3,70}?)\s+(?:is|are|refers to|means|is defined as|is called)\s+(.{20,})$/i);
-    if (!match) return null;
-    const term = match[1].replace(/^[^A-Za-z\u0370-\u03ff]+/, '').trim();
-    if (!term || term.split(/\s+/).length > 6) return null;
-    if (!looksLikeTerm(term.split(/\s+/)[0])) return null;
-    return term;
-}
-
-function blankOut(sentence, term) {
-    const index = sentence.indexOf(term);
-    if (index < 0) return null;
-    return sentence.slice(0, index) + '_____' + sentence.slice(index + term.length);
-}
 
 function shuffle(list) {
     const copy = list.slice();
@@ -334,96 +335,25 @@ function shuffle(list) {
     return copy;
 }
 
+function finishGenerated(item) {
+    return Object.assign({
+        id: uid(), box: 0, due: todayISO(), seen: 0, level: item.level || 'medium', right: 0, wrong: 0,
+    }, item);
+}
+
+function genVersion() {
+    return (typeof StudyQuestions !== 'undefined' && StudyQuestions.version) || 0;
+}
+
 function generateForBook(book, settings) {
-    const text = normalizeText(book.text || '');
-    const sentences = splitSentences(text);
-    const keywords = collectKeywords(sentences);
-    const keywordSet = new Set(keywords);
-    const cards = [];
-    const mcqs = [];
-    const usedFronts = new Set();
-
-    const pushCard = (front, back, kind) => {
-        if (usedFronts.has(front)) return false;
-        usedFronts.add(front);
-        cards.push({ id: uid(), front, back, kind, level: autoLevel(back), box: 0, due: todayISO(), seen: 0 });
-        return true;
+    const cap = settings || state.settings;
+    if (typeof StudyQuestions === 'undefined') return { cards: [], mcqs: [], written: [] };
+    const out = StudyQuestions.generate(book.text || '', { ref: book.title || '', due: todayISO() });
+    return {
+        cards: out.cards.slice(0, cap.cardsPerBook || 80).map(finishGenerated),
+        mcqs: out.mcqs.slice(0, cap.mcqsPerBook || 50).map(finishGenerated),
+        written: out.written.slice(0, cap.writtenPerBook || 25).map(finishGenerated),
     };
-
-    const definitions = [];
-    const candidates = [];
-    sentences.forEach((sentence) => {
-        const definitionTerm = definitionOf(sentence);
-        if (definitionTerm) definitions.push({ term: definitionTerm, sentence });
-        const term = definitionTerm || termForSentence(sentence, keywordSet, keywords);
-        if (term) candidates.push({ sentence, term });
-    });
-
-    definitions.slice(0, Math.ceil(settings.cardsPerBook / 2)).forEach(({ term, sentence }) => {
-        pushCard('What is ' + term + '?', sentence, 'definition');
-    });
-
-    shuffle(candidates).forEach(({ sentence, term }) => {
-        if (cards.length >= settings.cardsPerBook) return;
-        const blanked = blankOut(sentence, term);
-        if (!blanked) return;
-        pushCard(blanked, term + ' — ' + sentence, 'cloze');
-    });
-
-    const pool = keywords.length >= 8 ? keywords : Array.from(new Set(keywords.concat(candidates.map((entry) => entry.term))));
-    if (pool.length >= 4) {
-        for (const { sentence, term } of shuffle(candidates)) {
-            if (mcqs.length >= settings.mcqsPerBook) break;
-            const blanked = blankOut(sentence, term);
-            if (!blanked) continue;
-            if (mcqs.some((entry) => entry.stem === blanked)) continue;
-            const distractors = shuffle(pool.filter((candidate) => candidate !== term))
-                .sort((a, b) => Math.abs(a.length - term.length) - Math.abs(b.length - term.length))
-                .slice(0, 6);
-            if (distractors.length < 3) continue;
-            const options = shuffle([term].concat(distractors.slice(0, 3)));
-            mcqs.push({
-                id: uid(),
-                stem: blanked,
-                options,
-                answer: options.indexOf(term),
-                why: sentence,
-                level: autoLevel(sentence),
-                box: 0,
-                due: todayISO(),
-                seen: 0,
-                right: 0,
-                wrong: 0,
-            });
-        }
-    }
-
-    const written = [];
-    const maxWritten = settings.writtenPerBook || 25;
-    const lower = sentences.map((x) => x.toLowerCase());
-    const seenTerms = new Set();
-    const termSource = definitions.map((d) => d.term).concat(candidates.map((c) => c.term));
-    for (const term of termSource) {
-        if (written.length >= maxWritten) break;
-        const key = term.toLowerCase();
-        if (seenTerms.has(key)) continue;
-        seenTerms.add(key);
-        const hits = [];
-        lower.forEach((x, i) => { if (x.includes(key)) hits.push(sentences[i]); });
-        if (!hits.length) continue;
-        const model = hits.slice(0, 3).join(' ');
-        const essay = hits.length >= 2;
-        written.push({
-            id: uid(),
-            q: essay ? 'اشرح بالتفصيل: ' + term : 'عرّف: ' + term,
-            model,
-            kind: essay ? 'essay' : 'short',
-            level: essay ? (hits.length >= 3 ? 'hard' : 'medium') : autoLevel(model),
-            box: 0, due: todayISO(), seen: 0,
-        });
-    }
-
-    return { cards, mcqs, written };
 }
 
 /* ---------------- lectures ---------------- */
@@ -612,7 +542,7 @@ function renderLibrary() {
                     <span class="book-cover">${esc((book.title || '؟').trim().charAt(0))}</span>
                     <span class="book-main">
                         <span class="book-title">${esc(book.title)}</span>
-                        <span class="book-meta">${bookStat.cards} بطاقة · ${bookStat.mcqs} سؤال${bookStat.pracs ? ' · ' + bookStat.pracs + ' عملي' : ''}${bookStat.due ? ' · <span class="pill red">' + bookStat.due + ' مستحق</span>' : ''}</span>
+                        <span class="book-meta">${book.curated ? 'بنك أسئلة جاهز · ' : ''}${bookStat.cards} بطاقة · ${bookStat.mcqs} سؤال${bookStat.pracs ? ' · ' + bookStat.pracs + ' عملي' : ''}${bookStat.due ? ' · <span class="pill red">' + bookStat.due + ' مستحق</span>' : ''}</span>
                     </span>
                     <span style="color:var(--ink-4)">‹</span>
                 </button>`;
@@ -698,7 +628,7 @@ function openAddBook() {
                 const page = await pdf.getPage(pageNumber);
                 const content = await page.getTextContent();
                 pageStarts.push(text.length);
-                text += content.items.map((item) => item.str).join(' ') + '\n';
+                text += pageToText(content) + '\n';
                 if (wantFigs && figs.length < MAX_FIGS) {
                     try {
                         const res = await extractFigures(page, pageNumber, content, seenImages);
@@ -810,8 +740,9 @@ function renderBook(id) {
                 <input type="file" id="rescan-file" accept="application/pdf,.pdf" hidden>
             </div>
             <div class="btn-row" style="margin-top:10px">
+                ${book.curated ? '' : `<button class="btn ghost" id="reread">اقرأ الكتاب تاني (نص أنضف وأسئلة أحسن)</button>
                 <button class="btn ghost" id="regen">حدّث الأسئلة (بيحافظ على اللي راجعته)</button>
-                <button class="btn danger" id="delete-book">امسح الكتاب</button>
+                <button class="btn danger" id="delete-book">امسح الكتاب</button>`}
             </div>
         </div>
         ${pendingList.length ? `<div class="card">
@@ -837,6 +768,8 @@ function renderBook(id) {
         </div>
         <div class="card">
             <h3>أسئلة (${book.mcqs.length})</h3>
+            ${book.curated ? '<p class="muted small">دي أسئلة مكتوبة من الكتاب ومتراجعة واحدة واحدة، وتحت كل سؤال رقم الصفحة اللي جوابه منها.</p>' : '<p class="muted small">دي أسئلة مولّدة من كتابك على الجهاز، مش من البنك الجاهز.</p>'}
+            ${book.mcqs.length < 8 ? '<p class="muted small">الكتاب ده نصه مش منظم كفاية عشان نطلع منه أسئلة كتير، وطلعنا ' + book.mcqs.length + ' بس. مش هنحط أسئلة ملهاش معنى عشان نكمّل العدد. جرّب «اقرأ الكتاب تاني» أو ضيف أسئلتك بنفسك.</p>' : ''}
             <div>${book.mcqs.length ? book.mcqs.slice(0, 10).map((mcq) => `
                 <p class="muted small" style="margin-bottom:8px"><bdi>${esc(mcq.stem)}</bdi><br><span style="color:var(--teal-dark)">${esc(mcq.options[mcq.answer])}</span></p>
             `).join('') + (book.mcqs.length > 10 ? '<p class="muted small">وأول 10 بس هنا.</p>' : '') : '<p class="muted small">مفيش أسئلة لسه.</p>'}</div>
@@ -852,7 +785,12 @@ function renderBook(id) {
     $('#add-prac').onclick = () => openAddPractical(book);
     renderPracList(book);
     renderPending(book);
-    bookSize(book).then((n) => { const el = $('#size-line'); if (el) el.textContent = 'المساحة على جهازك: ' + fmtMB(n) + (book.pdfBytes ? ' (الـPDF محفوظ، مش محتاج تختاره تاني)' : ' (الـPDF مش محفوظ: اضغط أعد سحب الصور مرة واختاره وهيتحفظ)'); });
+    if (book.curated) {
+        const el = $('#size-line');
+        if (el) el.textContent = 'بنك أسئلة مكتوب من الكتاب ومتراجع سؤال سؤال — مش محتاج ترفع الـPDF.';
+    } else {
+        bookSize(book).then((n) => { const el = $('#size-line'); if (el) el.textContent = 'المساحة على جهازك: ' + fmtMB(n) + (book.pdfBytes ? ' (الـPDF محفوظ، مش محتاج تختاره تاني)' : ' (الـPDF مش محفوظ: اضغط أعد سحب الصور مرة واختاره وهيتحفظ)'); });
+    }
     $('#rescan-figs').onclick = async () => {
         const stored = await getFile(book.id).catch(() => null);
         if (stored) rescanFigures(book, stored); else $('#rescan-file').click();
@@ -860,7 +798,8 @@ function renderBook(id) {
     $('#rescan-file').onchange = (event) => rescanFigures(book, event.target.files && event.target.files[0]);
     $('#study-cards').onclick = () => startSession('cards', book.id);
     $('#study-mcqs').onclick = () => startSession('mcqs', book.id);
-    $('#delete-book').onclick = async () => {
+    const delBtn = $('#delete-book');
+    if (delBtn) delBtn.onclick = async () => {
         if (!confirm('تمسح "' + book.title + '" وكل بطاقاته وأسئلته؟')) return;
         for (const p of (book.practical || [])) await removeImage(p.imageId);
         await removeFile(book.id).catch(() => {});
@@ -869,7 +808,40 @@ function renderBook(id) {
         location.hash = '#/';
         render();
     };
-    $('#regen').onclick = async () => {
+    const rereadBtn = $('#reread');
+    if (rereadBtn) rereadBtn.onclick = async () => {
+        const stored = await getFile(book.id).catch(() => null);
+        if (!stored) { toast('ملف الـPDF مش متخزن على الجهاز. ضيف الكتاب تاني بنفس الملف.'); return; }
+        if (typeof pdfjsLib === 'undefined') { toast('قارئ الـPDF مش متحمّل. افتح التطبيق وانت متصل بالنت مرة.'); return; }
+        $('#reread').disabled = true;
+        $('#reread').textContent = 'بيقرا…';
+        try {
+            const buffer = await stored.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
+            let text = '';
+            const pageStarts = [];
+            for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+                const page = await pdf.getPage(pageNumber);
+                const content = await page.getTextContent();
+                pageStarts.push(text.length);
+                text += pageToText(content) + '\n';
+            }
+            if (text.length < 400) { toast('مقدرتش أقرا نص من الملف ده. شكله صور ممسوحة.'); return; }
+            book.text = text;
+            book.pageStarts = pageStarts;
+            book.lectures = splitLectures(text, pageStarts);
+            await upgradeBook(book, true);
+            toast('اتقرأ تاني: ' + book.mcqs.length + ' سؤال و' + book.cards.length + ' بطاقة.');
+            render();
+        } catch (error) {
+            toast('مشكلة في القراءة: ' + (error && error.message ? error.message : error));
+        } finally {
+            const btn = $('#reread');
+            if (btn) { btn.disabled = false; btn.textContent = 'اقرأ الكتاب تاني (نص أنضف وأسئلة أحسن)'; }
+        }
+    };
+    const regenBtn = $('#regen');
+    if (regenBtn) regenBtn.onclick = async () => {
         await upgradeBook(book, true);
         toast('اتحدّث: ' + book.cards.length + ' بطاقة و' + book.mcqs.length + ' سؤال و' + (book.written || []).length + ' مكتوب. اللي راجعته اتحفظ.');
         render();
@@ -1226,7 +1198,7 @@ function renderSession() {
         <div class="progress"><i style="width:${progress}%"></i></div>
         <div class="muted small" style="margin-bottom:8px">${session.index + 1} من ${session.items.length} · ${esc(current.book.title)} ${levelBadge(mcq, 'mcq')}</div>
         <div class="card">
-            <div class="muted small" style="margin-bottom:6px">اختار الكلمة اللي تكمل الجملة</div>
+            <div class="muted small" style="margin-bottom:6px">اختار إجابة واحدة صح</div>
             <div class="stem" dir="auto">${esc(mcq.stem)}</div>
             ${mcq.options.map((option, index) => {
                 let stateAttr = '';
@@ -1240,6 +1212,9 @@ function renderSession() {
             }).join('')}
             ${session.answered ? `
                 <div class="why" dir="auto">${esc(mcq.why)}</div>
+                ${(mcq.optionWhy || []).some(Boolean) ? `<ul class="optwhy" dir="auto">${mcq.options.map((option, index) => (mcq.optionWhy && mcq.optionWhy[index]) ? `
+                    <li data-kind="${index === mcq.answer ? 'right' : (index === session.picked ? 'wrong' : '')}"><b>${'abcd'[index]}</b> ${esc(mcq.optionWhy[index])}</li>` : '').join('')}</ul>` : ''}
+                ${mcq.ref ? `<div class="muted small" style="margin-top:6px">${esc(mcq.ref)}</div>` : ''}
                 <button class="btn primary" id="next-mcq" style="margin-top:12px">التالي</button>
             ` : ''}
         </div>
@@ -1273,20 +1248,24 @@ function renderSession() {
 /* ---------------- boot ---------------- */
 const itemKey = (i) => String(i.front || i.q || i.stem || '').replace(/\s+/g, ' ').trim().toLowerCase();
 const reviewed = (i) => (i.seen || 0) > 0 || (i.box || 0) > 0 || i.kind === 'manual' || i.userLabel || i.source === 'manual';
-// Regenerate with the current generator but keep everything the user touched.
+// Regenerate. Anything the generator made is replaced wholesale - old
+// fill-in-the-blank items never survive. Only his own items are kept.
+const handmade = (i) => i.kind === 'manual' || i.source === 'manual' || i.userLabel || i.imageId;
+
 async function upgradeBook(book, regenerate) {
+    if (book.curated) return;
     if (!book.lectures || !book.lectures.length) book.lectures = splitLectures(book.text || '', book.pageStarts || []);
     if (regenerate) {
         const gen = generateAll(book, state.settings);
         ['cards', 'mcqs', 'written'].forEach((k) => {
-            const old = book[k] || [];
-            const kept = old.filter(reviewed);
+            const kept = (book[k] || []).filter(handmade);
             const keys = new Set(kept.map(itemKey));
             const fresh = gen[k].filter((i) => !keys.has(itemKey(i)));
             book[k] = kept.concat(fresh);
         });
     }
     book.schema = SCHEMA;
+    book.gen = genVersion();
     await saveBook(book);
 }
 
@@ -1294,6 +1273,7 @@ async function boot() {
     try {
         state.settings = await getMeta('settings', state.settings);
         state.books = await allBooks();
+        await seedCurated();
         state.books.sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || ''));
         for (const book of state.books) {
             let changed = false;
@@ -1308,7 +1288,9 @@ async function boot() {
                 book.schema = SCHEMA;
                 changed = true;
             }
+            const hasOld = !book.curated && ['cards', 'mcqs', 'written'].some((k) => (book[k] || []).some((i) => !handmade(i) && (i.gen || 0) !== genVersion()));
             if (changed) await saveBook(book);
+            if (hasOld || (!book.curated && (book.gen || 0) !== genVersion())) await upgradeBook(book, true);
         }
     } catch (error) {
         $('#main').innerHTML = '<div class="card"><h2>مشكلة في التخزين</h2><p class="muted">المتصفح رافض يخزن البيانات. جرّب تفتح التطبيق في Chrome أو Safari عادي، مش من وضع التصفح المتخفي.</p></div>';
@@ -1333,7 +1315,7 @@ document.addEventListener('click', async (event) => {
 window.addEventListener('hashchange', render);
 boot();
 
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
 function showUpdateBanner() {
     if (document.getElementById('upd-banner')) return;
     const bar = document.createElement('div');
@@ -1927,4 +1909,4 @@ function openViewer(url, pins, shown) {
     document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } });
     el._state = st;
     el.id = 'viewer';
-                                                          }
+                  }
