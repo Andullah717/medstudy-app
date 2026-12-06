@@ -471,6 +471,414 @@ window.CuratedBank = {
   ]
  },
  {
+  "key": "mpc",
+  "title": "MPC 439 — Medical Ethics",
+  "short": "MPC 439",
+  "version": 1,
+  "items": [
+   {
+    "id": "mpc-001",
+    "page": 7,
+    "topic": "principles",
+    "stem": "A competent adult with a treatable infection refuses antibiotics after the risks and alternatives were explained to him. He understands the consequences. What is the most appropriate action?",
+    "options": [
+     "Respect his refusal and document the discussion",
+     "Give the antibiotic anyway because it is in his best interest",
+     "Ask his family to sign the consent instead",
+     "Discharge him without any documentation"
+    ],
+    "answer": 0,
+    "why": "المريض الراشد الكامل الأهلية من حقه يرفض العلاج، والقرار لازم يتسجل، والأفضل يكون فيه شهود. المبدأ الأساسي هنا هو autonomy.",
+    "optionWhy": [
+     "صح: احترام الرفض مع التسجيل هو الصح.",
+     "ده paternalism وبيعتبر assault لو عالجته غصب عنه.",
+     "الأسرة مش صاحبة القرار والمريض كامل الأهلية.",
+     "التسجيل واجب، ومينفعش تسيبه من غير توثيق."
+    ]
+   },
+   {
+    "id": "mpc-002",
+    "page": 7,
+    "topic": "principles",
+    "stem": "A doctor orders an extra CT scan mainly to protect himself from a malpractice claim, although it is not medically indicated. This is an example of:",
+    "options": [
+     "Positive defensive medicine",
+     "Negative defensive medicine",
+     "Beneficence",
+     "Justice in resource allocation"
+    ],
+    "answer": 0,
+    "why": "الطب الدفاعي الإيجابي هو عمل فحوص أو إجراءات زيادة بهدف تقليل احتمال المساءلة القانونية، مش لأنها محتاجة طبياً.",
+    "optionWhy": [
+     "صح: ده التعريف بالحرف.",
+     "السلبي هو الامتناع عن حالات أو إجراءات خطرة.",
+     "الـbeneficence نفع المريض، مش حماية الطبيب.",
+     "العدالة في توزيع الموارد حاجة تانية."
+    ]
+   },
+   {
+    "id": "mpc-003",
+    "page": 12,
+    "topic": "confidentiality",
+    "stem": "A patient dies after a long illness. His employer asks the doctor for the medical details of the last admission. What should the doctor do?",
+    "options": [
+     "Refuse, because confidentiality does not end with the patient's death",
+     "Give the details because the patient is dead",
+     "Give the details if the employer pays the administration fee",
+     "Give only the diagnosis but not the treatment"
+    ],
+    "answer": 0,
+    "why": "السرية مش بتنتهي بموت المريض، ومينفعش الطبيب يفشي المعلومات إلا بموافقة المريض أو لو القانون بيفرض ده.",
+    "optionWhy": [
+     "صح: السرية مستمرة بعد الوفاة.",
+     "الوفاة مش بتلغي السرية.",
+     "مفيش حاجة اسمها دفع مقابل معلومات.",
+     "حتى التشخيص لوحده سر."
+    ]
+   },
+   {
+    "id": "mpc-004",
+    "page": 12,
+    "topic": "confidentiality",
+    "stem": "Disclosure of confidential patient information without consent is acceptable only when:",
+    "options": [
+     "The law requires it",
+     "The patient's relatives ask for it",
+     "It would help a colleague's research",
+     "The patient is a famous person"
+    ],
+    "answer": 0,
+    "why": "القاعدة: مفيش إفشاء بدون موافقة المريض إلا لو القانون بيفرض الإفشاء (زي الإبلاغ الإجباري في حالات معينة).",
+    "optionWhy": [
+     "صح: ده الاستثناء الوحيد المذكور.",
+     "الأقارب ملهمش حق تلقائي.",
+     "البحث مش سبب للإفشاء بدون موافقة.",
+     "الشهرة مش سبب خالص."
+    ]
+   },
+   {
+    "id": "mpc-005",
+    "page": 20,
+    "topic": "consent",
+    "stem": "Which element is NOT one of the components of a valid informed consent?",
+    "options": [
+     "A written signature as a legal requirement",
+     "Disclosure of benefits, risks and alternatives",
+     "The patient's understanding of what was explained",
+     "Voluntariness of the decision"
+    ],
+    "answer": 0,
+    "why": "مكونات الموافقة المستنيرة: الإفصاح، الفهم، التطوع، والأهلية. الكتاب بيقول إن الموافقة المكتوبة مش أكتر صحة من الشفهية، لكنها أسهل في الإثبات.",
+    "optionWhy": [
+     "صح: الكتابة مش شرط قانوني، فهي مش عنصر من عناصر الصحة.",
+     "ده عنصر أساسي (disclosure).",
+     "ده عنصر أساسي (understanding).",
+     "ده عنصر أساسي (voluntariness)."
+    ]
+   },
+   {
+    "id": "mpc-006",
+    "page": 20,
+    "topic": "consent",
+    "stem": "A 28-year-old man is brought unconscious after a road traffic accident and needs immediate surgery to save his life. What is the correct approach?",
+    "options": [
+     "Treat him under implied consent because saving life comes first in emergencies",
+     "Wait for a relative to arrive and sign the consent",
+     "Do only first aid until he regains consciousness",
+     "Refuse treatment because there is no written consent"
+    ],
+    "answer": 0,
+    "why": "في الطوارئ إنقاذ الحياة أو منع الضرر الدائم بياخد الأولوية، والمريض الفاقد للوعي بيتعامل كأنه وافق (implied consent).",
+    "optionWhy": [
+     "صح: ده الاستثناء المذكور للطوارئ.",
+     "الانتظار ممكن يقتله.",
+     "الإسعاف الأولي مش كفاية لو محتاج جراحة منقذة للحياة.",
+     "ده هيعرض المريض للخطر ويعرضك للمساءلة."
+    ]
+   },
+   {
+    "id": "mpc-007",
+    "page": 21,
+    "topic": "consent",
+    "stem": "A patient comes to the clinic for a routine check-up. Which of the following requires express consent rather than implied consent?",
+    "options": [
+     "A rectal examination",
+     "Measuring the blood pressure",
+     "Auscultating the chest",
+     "Weighing the patient"
+    ],
+    "answer": 0,
+    "why": "الفحص الشرجي أو المهبلي والفحوص التداخلية زي سحب الدم محتاجة موافقة صريحة، مش موافقة ضمنية زي مجرد حضور المريض للعيادة.",
+    "optionWhy": [
+     "صح: الفحص الشرجي محتاج موافقة صريحة.",
+     "ده ضمن الفحص العادي.",
+     "ده ضمن الفحص العادي.",
+     "ده مش فحص تداخلي."
+    ]
+   },
+   {
+    "id": "mpc-008",
+    "page": 20,
+    "topic": "consent",
+    "stem": "A competent patient refuses dialysis after six months of treatment and clearly understands the consequences. What should the doctor do?",
+    "options": [
+     "Respect the refusal, document it, and continue supportive and palliative care",
+     "Continue dialysis because stopping it will cause death",
+     "Ask a court to order the treatment",
+     "Refer him to a psychiatrist before deciding"
+    ],
+    "answer": 0,
+    "why": "المريض الكامل الأهلية من حقه يوقف أو يرفض العلاج، ومفيش فرق أخلاقي أو قانوني بين withholding وwithdrawal، والدور يكمل بالرعاية التلطيفية.",
+    "optionWhy": [
+     "صح: احترام القرار + توثيق + رعاية تلطيفية.",
+     "الاستمرار غصب عنه assault.",
+     "المحكمة مش هتجبره على علاج.",
+     "مفيش دليل على فقدان الأهلية، فمش محتاج تحويل."
+    ]
+   },
+   {
+    "id": "mpc-009",
+    "page": 22,
+    "topic": "consent",
+    "stem": "Consent to a medical procedure is considered invalid when:",
+    "options": [
+     "The operation itself is unlawful, such as an illegal abortion",
+     "The patient is over 60 years old",
+     "The consent was taken by a nurse",
+     "The consent was verbal and witnessed"
+    ],
+    "answer": 0,
+    "why": "الموافقة بتبقى باطلة لو العملية غير قانونية، أو لو المريض مش كامل الأهلية، أو لو الموافقة اتاخدت بالإكراه.",
+    "optionWhy": [
+     "صح: العملية غير القانونية بتلغي الموافقة.",
+     "السن لوحده مش مانع.",
+     "مينفعش nurse تاخد consent لمريض واعي.",
+     "الشفهية مشهرة ممكن تكون صحيحة."
+    ]
+   },
+   {
+    "id": "mpc-010",
+    "page": 24,
+    "topic": "boundaries",
+    "stem": "A physician finds himself attracted to a patient he has been treating for months. What is the correct professional position?",
+    "options": [
+     "A personal relationship with a current patient is always inappropriate",
+     "It is acceptable if the patient initiates it",
+     "It is acceptable after one month of treatment",
+     "It is acceptable if the patient is not married"
+    ],
+    "answer": 0,
+    "why": "أي علاقة شخصية بين الطبيب ومريض حالي غير مقبولة أخلاقياً، ومش بيختلف الحكم لو المريض هو اللي بدأ، ولا بحسب الجنس.",
+    "optionWhy": [
+     "صح: القاعدة المذكورة في الكتاب.",
+     "مين بدأ مش بيغيّر الحكم.",
+     "مفيش مدة كافية لعلاقة مع مريض حالي.",
+     "الحالة الاجتماعية مش ليها علاقة."
+    ]
+   },
+   {
+    "id": "mpc-011",
+    "page": 24,
+    "topic": "boundaries",
+    "stem": "According to the guidelines mentioned in the book, a psychiatrist may have a personal relationship with:",
+    "options": [
+     "Neither a current nor a former patient",
+     "A former patient after five years",
+     "A current patient if the therapy has ended",
+     "A former patient if the patient asks for it"
+    ],
+    "answer": 0,
+    "why": "جمعية الطب النفسي الأمريكية بتقول مفيش علاقة شخصية بين الطبيب النفسي ومريضه حتى بعد انتهاء العلاقة العلاجية.",
+    "optionWhy": [
+     "صح: لا الحالي ولا السابق.",
+     "مفيش مدة مسموحة في حالة الطبيب النفسي.",
+     "انتهاء العلاج مش كفاية.",
+     "طلب المريض مش بيغيّر الحكم."
+    ]
+   },
+   {
+    "id": "mpc-012",
+    "page": 25,
+    "topic": "beginning-of-life",
+    "stem": "For sterilization in Egypt, consent is required from:",
+    "options": [
+     "The patient and the spouse together, with an official medical report showing a strict indication",
+     "The patient alone",
+     "The spouse alone",
+     "Two doctors from the same hospital"
+    ],
+    "answer": 0,
+    "why": "التعقيم متاح للرجال والنساء، لكن لازم موافقة الشخص وزوجه مع تقرير طبي رسمي يفيد إن العملية ليها دواعي قوية.",
+    "optionWhy": [
+     "صح: دي الشروط المذكورة.",
+     "مش كفاية لوحده.",
+     "مش كفاية لوحده.",
+     "رأي طبيبين مش بديل عن موافقة الزوجين."
+    ]
+   },
+   {
+    "id": "mpc-013",
+    "page": 25,
+    "topic": "beginning-of-life",
+    "stem": "Which of the following is prohibited by Egyptian law according to the book?",
+    "options": [
+     "Surrogate or substitute gestation",
+     "In-vitro fertilization",
+     "Artificial insemination",
+     "Prenatal genetic screening"
+    ],
+    "answer": 0,
+    "why": "تأجير الأرحام (surrogate gestation) ممنوع بالقانون المصري، أما التلقيح الصناعي وأطفال الأنابيب فمتاحين في المراكز الكبيرة.",
+    "optionWhy": [
+     "صح: ده الممنوع قانوناً.",
+     "ده مسموح ومتاح.",
+     "ده مسموح.",
+     "ده متاح، مع ضوابط في شرح النتائج."
+    ]
+   },
+   {
+    "id": "mpc-014",
+    "page": 29,
+    "topic": "end-of-life",
+    "stem": "A terminally ill patient in severe pain asks his doctor to end his life. What should the doctor do?",
+    "options": [
+     "Explain the legal limits and provide optimal palliative care",
+     "Provide the means to die because the patient is competent",
+     "Refer him abroad to a country where it is legal",
+     "Ignore the request and change the subject"
+    ],
+    "answer": 0,
+    "why": "القتل الرحيم والمساعدة على الانتحار غير قانونيين في معظم البلاد وممنوعين في معظم مواثيق أخلاقيات المهنة، فالطريق هو الرعاية التلطيفية وتخفيف الألم.",
+    "optionWhy": [
+     "صح: شرح الحدود القانونية + رعاية تلطيفية.",
+     "ده euthanasia غير قانوني.",
+     "الإحالة للخارج مش حل أخلاقي ولا عملي.",
+     "تجاهل الطلب مش تصرف مهني."
+    ]
+   },
+   {
+    "id": "mpc-015",
+    "page": 34,
+    "topic": "organ-donation",
+    "stem": "A man is dying of hepatic failure. His fully matched brother refuses to donate part of his liver. What should be done?",
+    "options": [
+     "Nothing can compel the brother; donation is voluntary and his autonomy is respected",
+     "The family should pressure him because the recipient will die",
+     "The doctor should sign the consent on his behalf",
+     "The court should order the donation because the match is perfect"
+    ],
+    "answer": 0,
+    "why": "التبرع بالأعضاء في مصر منظم بقانون 5/2010، والتبرع تطوعي تماماً، ومفيش جهة ولا محكمة تقدر تجبر حد على التبرع مهما كانت حاجة المريض.",
+    "optionWhy": [
+     "صح: التبرع طوعي والـautonomy بتاعة المتبرع أولاً.",
+     "ضغط الأسرة مش أخلاقي ولا قانوني.",
+     "الطبيب مينفعش يوافق بدل المتبرع.",
+     "المحكمة ملهاش حق الإجبار في التبرع."
+    ]
+   },
+   {
+    "id": "mpc-016",
+    "page": 44,
+    "topic": "abuse",
+    "stem": "A 7-year-old boy comes with a broken arm for the third time, and his mother's partner denies any injury. There is no proof of abuse. What should you do?",
+    "options": [
+     "Report the suspected abuse immediately to child protective services",
+     "Wait until you have definite proof before reporting",
+     "Ask the mother to keep the partner away from the child",
+     "Report only if the child admits the abuse"
+    ],
+    "answer": 0,
+    "why": "الأطباء mandatory reporters: لازم يبلّغوا عن الشك في إساءة الأطفال فوراً، والإبلاغ بحسن نية مبيحمّلش الطبيب مسؤولية حتى لو مفيش إساءة.",
+    "optionWhy": [
+     "صح: البلاغ الفوري هو الواجب.",
+     "الانتظار خطر على الطفل.",
+     "ده مش دورك الأساسي، والواجب هو البلاغ.",
+     "شهادة الطفل مش شرط للبلاغ."
+    ]
+   },
+   {
+    "id": "mpc-017",
+    "page": 46,
+    "topic": "abuse",
+    "stem": "A patient with a gunshot wound asks the doctor not to report it. What is the correct action?",
+    "options": [
+     "Report it, because reporting gunshot wounds is mandatory even if the victim objects",
+     "Keep it confidential because the patient asked",
+     "Report only if the police ask about the case",
+     "Report it after the patient is discharged"
+    ],
+    "answer": 0,
+    "why": "الإبلاغ عن الجروح الطلقية إجباري بحكم القانون، لأن مصلحة المجتمع في التحقيق الجنائي بتتغلب على سرية المريض في الحالة دي.",
+    "optionWhy": [
+     "صح: الإبلاغ إجباري حتى لو المريض رافض.",
+     "السرية مش بتمنع الإبلاغ الإجباري.",
+     "مينفعش تنتظر سؤال الشرطة.",
+     "الإبلاغ بيحصل فوراً مش بعد الخروج."
+    ]
+   },
+   {
+    "id": "mpc-018",
+    "page": 46,
+    "topic": "conflict-of-interest",
+    "stem": "A pharmaceutical company offers to fund your attendance at a conference in exchange for promoting its new drug. What is the correct position?",
+    "options": [
+     "Only modest gifts that are medical or educational are acceptable, and promotion in exchange for funding is not",
+     "Any gift is acceptable if it is declared",
+     "Cash is acceptable if the amount is small",
+     "Accepting the offer is fine because it benefits your patients"
+    ],
+    "answer": 0,
+    "why": "الهدايا من شركات الأدوية لازم تكون محدودة النوع والقيمة، ومقبولة فقط لو طبية أو تعليمية، وممنوع أي مقابل نقدي أو شرط ترويج.",
+    "optionWhy": [
+     "صح: ده الضابط اللي في الكتاب.",
+     "الإعلان مش بيحلل المقابل.",
+     "الكاش ممنوع حتى لو صغير.",
+     "الترويج مقابل تمويل بيتعارض مع مصلحة المريض."
+    ]
+   },
+   {
+    "id": "mpc-019",
+    "page": 49,
+    "topic": "colleagues",
+    "stem": "A colleague is repeatedly arriving impaired and putting patients at risk. What is the correct sequence?",
+    "options": [
+     "Approach him first, then his supervisor, and inform the disciplinary authority only as a last resort",
+     "Report him to the disciplinary authority immediately",
+     "Discuss it with patients to warn them",
+     "Do nothing because reporting a colleague is not allowed"
+    ],
+    "answer": 0,
+    "why": "الكتاب بيرتّب الخطوات: كلّم الزميل نفسه الأول، بعدها المشرف، والإبلاغ للسلطة التأديبية آخر حل بعد فشل البدائل.",
+    "optionWhy": [
+     "صح: الترتيب ده هو المذكور.",
+     "الإبلاغ المباشر مش الخطوة الأولى.",
+     "إبلاغ المرضى مش من الأصول.",
+     "الإبلاغ واجب مهني، مش ممنوع."
+    ]
+   },
+   {
+    "id": "mpc-020",
+    "page": 51,
+    "topic": "colleagues",
+    "stem": "A doctor refers a patient to a colleague and receives part of the colleague's fee for the referral. This practice is:",
+    "options": [
+     "Fee-splitting, which is not allowed",
+     "Acceptable if the patient agrees",
+     "Acceptable if the referral was appropriate",
+     "Acceptable if the amount is small"
+    ],
+    "answer": 0,
+    "why": "تقسيم الأتعاب (fee-splitting) ممنوع، والطبيب مش من حقه يربح من إحالة المريض لزميل.",
+    "optionWhy": [
+     "صح: ده التعريف وهو ممنوع.",
+     "موافقة المريض مش بتحلله.",
+     "ملاءمة الإحالة مش بتغيّر الحكم.",
+     "المبلغ مش مهم، الفعل نفسه ممنوع."
+    ]
+   }
+  ]
+ },
+ {
   "key": "tox",
   "title": "FOM 437 — Clinical Toxicology",
   "short": "Clinical Toxicology",
