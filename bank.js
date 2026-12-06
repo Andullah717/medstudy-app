@@ -467,6 +467,506 @@ window.CuratedBank = {
      "مش الأشيع.",
      "مش الأشيع."
     ]
+   },
+   {
+    "id": "fx-024",
+    "page": 42,
+    "topic": "wounds",
+    "stem": "An abrasion is defined as:",
+    "options": [
+     "Destruction of the superficial layers of the skin by a rough blunt object",
+     "Extravasation of blood into the tissues",
+     "A clean cut caused by a sharp edge",
+     "Rupture of a deep vessel with a cavity"
+    ],
+    "answer": 0,
+    "why": "السحجة (abrasion) هي تآكل الطبقات السطحية للجلد بسبب جسم خشن غير حاد.",
+    "optionWhy": [
+     "صح: ده تعريف الكتاب بالحرف.",
+     "ده تعريف الـcontusion (الكدمة).",
+     "ده الجرح القطعي.",
+     "ده وصف جرح عميق ناتج عن قوة، مش سحجة."
+    ]
+   },
+   {
+    "id": "fx-025",
+    "page": 42,
+    "topic": "wounds",
+    "stem": "In a sliding abrasion, the direction of the force can be identified from:",
+    "options": [
+     "The heaping of epithelium at the end of the injury",
+     "The colour of the surrounding skin",
+     "The size of the abrasion only",
+     "The age of the victim"
+    ],
+    "answer": 0,
+    "why": "في السحجة الانزلاقية، الجلد بيتجمع (heaping of epithelium) في نهاية الإصابة، والاتجاه ده بيحدد اتجاه القوة والمهاجم.",
+    "optionWhy": [
+     "صح: ده اللي بيحدد الاتجاه.",
+     "اللون مش بيدل على الاتجاه.",
+     "الحجم لوحده مش دليل على الاتجاه.",
+     "السن مالوش علاقة."
+    ]
+   },
+   {
+    "id": "fx-026",
+    "page": 43,
+    "topic": "wounds",
+    "stem": "A ligature mark on the neck from hanging is an example of:",
+    "options": [
+     "An imprint (patterned) abrasion",
+     "A sliding abrasion",
+     "A dragging abrasion",
+     "A contused wound"
+    ],
+    "answer": 0,
+    "why": "علامة الحبل من الضغط العمودي للجسم على الجلد بتعيد شكل الجسم (imprint أو patterned abrasion).",
+    "optionWhy": [
+     "صح: علامة الحبل imprint abrasion.",
+     "الانزلاقية من جسم مدبب بينزلق.",
+     "الـdragging من سطح واسع زي الأرض.",
+     "الـcontused wound تمزق في الأنسجة."
+    ]
+   },
+   {
+    "id": "fx-027",
+    "page": 44,
+    "topic": "wounds",
+    "stem": "An abrasion covered by a dry scab is most likely how old?",
+    "options": [
+     "More than 3 days",
+     "Less than 2 days",
+     "About 2 weeks",
+     "About 3 weeks"
+    ],
+    "answer": 0,
+    "why": "أول يومين الجرح بيغطيه scab طري، وبعد 3 أيام بيبقى ناشف، وبعد أسبوع بيسقط ويسيب احمرار يختفي في 3 أسابيع.",
+    "optionWhy": [
+     "صح: الجفاف بيبدأ بعد 3 أيام.",
+     "ده لسه scab طري.",
+     "ده بعد سقوط الـscab.",
+     "ده وقت اختفاء الاحمرار."
+    ]
+   },
+   {
+    "id": "fx-028",
+    "page": 45,
+    "topic": "wounds",
+    "stem": "A deep bruise may take how long to become visible on the skin?",
+    "options": [
+     "1 to 2 days",
+     "A few minutes",
+     "6 hours at most",
+     "2 weeks"
+    ],
+    "answer": 0,
+    "why": "الكدمة العميقة ممكن تظهر بعد يوم أو يومين، وعشان كده بيعاد فحص المصاب بعد يومين.",
+    "optionWhy": [
+     "صح: 1-2 يوم.",
+     "الكدمة السطحية هي اللي بتظهر بسرعة.",
+     "مش قاعدة عامة.",
+     "مدة طويلة جداً."
+    ]
+   },
+   {
+    "id": "fx-029",
+    "page": 45,
+    "topic": "wounds",
+    "stem": "Bruising from a minor blow is most severe in:",
+    "options": [
+     "Vascular lax areas such as the eyelids and labia majora",
+     "Tough areas such as the palm and sole",
+     "Areas over the shin of the tibia only",
+     "The abdominal wall muscles"
+    ],
+    "answer": 0,
+    "why": "المناطق الرخوة كثيرة الأوعية زي الجفون والشفرين بتعمل كدمات شديدة من ضربة بسيطة، أما المناطق الخشنة زي الكف والقدم فبتعمل كدمات قليلة.",
+    "optionWhy": [
+     "صح: دي المناطق اللي بتكدم بسهولة.",
+     "المناطق الخشنة بتكدم قليل.",
+     "العظم تحتها بيعمل كدمة شديدة لكن مش المكان الوحيد.",
+     "عضلات البطن بتعمل كدمات قليلة."
+    ]
+   },
+   {
+    "id": "fx-030",
+    "page": 45,
+    "topic": "wounds",
+    "stem": "A blow with a stick typically produces:",
+    "options": [
+     "Two parallel lines of bruising (tramline bruise)",
+     "A single round bruise",
+     "A patterned bite mark",
+     "A linear abrasion"
+    ],
+    "answer": 0,
+    "why": "الضربة بالعصا بتعمل كدمة على شكل خطين متوازيين (tramline أو railway bruise) لأن أشد شد للجلد بيحصل عند حواف التلامس.",
+    "optionWhy": [
+     "صح: ده الـtramline bruise.",
+     "مش الشكل المميز للعصا.",
+     "عضّة الأسنان حاجة تانية.",
+     "السحجة الخطية بتحصل بأجسام مدببة."
+    ]
+   },
+   {
+    "id": "fx-031",
+    "page": 67,
+    "topic": "head-injuries",
+    "stem": "A subperiosteal scalp haematoma is:",
+    "options": [
+     "Limited by the suture lines and takes the size of the underlying bone",
+     "Soft and diffuse over the whole scalp",
+     "Limited by the occipitofrontalis muscle",
+     "The commonest scalp injury in adults"
+    ],
+    "answer": 0,
+    "why": "الورم تحت السمحاق محدود بخطوط الدروز وبياخد حجم العظم اللي تحته، وده هو الـcephalhematoma عند المولود.",
+    "optionWhy": [
+     "صح: دي صفته المميزة.",
+     "المنتشر الرخو هو الـsubaponeurotic.",
+     "الـsubaponeurotic هو اللي محدود بالعضلة.",
+     "مش الأشيع في الكبار."
+    ]
+   },
+   {
+    "id": "fx-032",
+    "page": 68,
+    "topic": "head-injuries",
+    "stem": "Bilateral black eye (raccoon eye) may result from all of the following EXCEPT:",
+    "options": [
+     "Direct injury to the eyeball itself only",
+     "A direct blow to the area",
+     "A skull fracture",
+     "Gravitational seepage of blood from a bruise above the eyebrow"
+    ],
+    "answer": 0,
+    "why": "الـraccoon eye بيحصل من ضربة مباشرة أو كسر في الجمجمة أو نزول الدم بالجاذبية من كدمة فوق الحاجب، مش من إصابة العين نفسها بس.",
+    "optionWhy": [
+     "صح: ده الاستثناء، فالعين نفسها مش سبب الـraccoon eye.",
+     "ده سبب مذكور.",
+     "ده سبب مذكور.",
+     "ده سبب مذكور."
+    ]
+   },
+   {
+    "id": "fx-033",
+    "page": 68,
+    "topic": "head-injuries",
+    "stem": "Scalp wounds bleed profusely because:",
+    "options": [
+     "The scalp is richly supplied and fibrous tissue prevents vasospasm",
+     "The skull bones are thin",
+     "The scalp has no blood supply",
+     "The emissary veins are absent"
+    ],
+    "answer": 0,
+    "why": "نزيف فروة الرأس شديد لأن التغذية الدموية غزيرة والأنسجة الليفية بتمنع انقباض الأوعية (vasospasm).",
+    "optionWhy": [
+     "صح: السببين دول مع بعض.",
+     "رقة العظم مش سبب النزيف.",
+     "العكس، الدم غزير.",
+     "الأوردة الناقلة موجودة وبتوصل للجيوب داخل الجمجمة."
+    ]
+   },
+   {
+    "id": "fx-034",
+    "page": 81,
+    "topic": "firearm",
+    "stem": "Rifled firearms are characterized by:",
+    "options": [
+     "A barrel with spiral grooves that fires one projectile at a time",
+     "A smooth barrel that fires shots or slugs",
+     "Firing only rubber bullets",
+     "Having no cartridge case"
+    ],
+    "answer": 0,
+    "why": "الأسلحة ذات الماسورة المحززة (rifled) بتضرب قذيفة واحدة كل مرة، والماسورة فيها حزوز حلزونية، ودي تشمل البنادق والمسدسات.",
+    "optionWhy": [
+     "صح: ده وصف الكتاب.",
+     "ده السلاح الأملس (smooth bored).",
+     "الرصاص المطاطي حالة خاصة مش تعريف.",
+     "الخرطوشة موجودة في النوعين."
+    ]
+   },
+   {
+    "id": "fx-035",
+    "page": 82,
+    "topic": "firearm",
+    "stem": "Two bullets are considered to be fired from the same weapon when:",
+    "options": [
+     "The primary rifling marks and then the confirmatory minute scratches are identical under the comparison microscope",
+     "They have the same calibre",
+     "They were found at the same scene",
+     "They have the same weight"
+    ],
+    "answer": 0,
+    "why": "بنقارن الأول علامات الحزوز (العاملة) في العدد والاتجاه والعرض والعمق، وبعدين العلامات التأكيدية (خدوش دقيقة من صدأ أو أتربة داخل الماسورة) تحت الميكروسكوب المقارن.",
+    "optionWhy": [
+     "صح: المقارنة على مرحلتين.",
+     "العيار لوحده مش دليل.",
+     "مكان العثور مش دليل.",
+     "الوزن مش دليل."
+    ]
+   },
+   {
+    "id": "fx-036",
+    "page": 82,
+    "topic": "firearm",
+    "stem": "Wads are a component of the cartridge in:",
+    "options": [
+     "Non-rifled (smooth-bored) weapons only",
+     "Rifled weapons only",
+     "All cartridges",
+     "No cartridge at all"
+    ],
+    "answer": 0,
+    "why": "الـwads بتبقى في خرطوشة الأسلحة الملساء فقط، مش في ذات الماسورة المحززة.",
+    "optionWhy": [
+     "صح: الكتاب بيحدد كده.",
+     "مش في المحززة.",
+     "مش في الكل.",
+     "الخرطوشة فيها أجزاء معروفة."
+    ]
+   },
+   {
+    "id": "fx-037",
+    "page": 92,
+    "topic": "thermal",
+    "stem": "Heat cramps are due to:",
+    "options": [
+     "Excessive loss of sodium chloride in sweat",
+     "Degeneration of the hypothalamic heat centre",
+     "Cardiac failure from heat",
+     "Direct burning of the skin"
+    ],
+    "answer": 0,
+    "why": "تقلصات الحرارة بتحصل من فقد الأملاح (NaCl) في العرق، والعلاج أقراص ملح أو محلول ملحي وريدي.",
+    "optionWhy": [
+     "صح: فقد الأملاح هو السبب.",
+     "دي حرارة الشمس (heat hyperpyrexia).",
+     "ده الـheat exhaustion.",
+     "ده الحرق."
+    ]
+   },
+   {
+    "id": "fx-038",
+    "page": 92,
+    "topic": "thermal",
+    "stem": "Heat hyperpyrexia (sunstroke) results from:",
+    "options": [
+     "Degeneration of the heat-regulating centre in the hypothalamus",
+     "Loss of salt in sweat",
+     "Exposure to cold water",
+     "A direct burn of the head"
+    ],
+    "answer": 0,
+    "why": "ضربة الشمس بتحصل بسبب تأثير الحرارة على المخ وتلف مركز تنظيم الحرارة في الهيبوثالامس، والصورة حمى وتشنجات وغيبوبة وجلد ناشف.",
+    "optionWhy": [
+     "صح: ده الميكانيزم المذكور.",
+     "فقد الملح بيعمل heat cramps.",
+     "الماء البارد مالوش علاقة.",
+     "الحرق حاجة تانية."
+    ]
+   },
+   {
+    "id": "fx-039",
+    "page": 102,
+    "topic": "transport",
+    "stem": "In an unrestrained driver in a head-on crash, the order of impact is typically:",
+    "options": [
+     "Knees on the instrument panel, then chest on the steering wheel, then head on the windshield",
+     "Head first, then knees, then chest",
+     "Chest first, then head, then knees",
+     "Head only"
+    ],
+    "answer": 0,
+    "why": "السائق غير المربوط بيتحرك للأمام مع توقف العربية: الرُكب في التابلوه، بعدها الصدر في عجلة القيادة، بعدها الرأس في الزجاج الأمامي.",
+    "optionWhy": [
+     "صح: ده الترتيب المذكور.",
+     "الرأس بييجي في الآخر.",
+     "الصدر بييجي بعد الرُكب.",
+     "مش الرأس بس."
+    ]
+   },
+   {
+    "id": "fx-040",
+    "page": 102,
+    "topic": "transport",
+    "stem": "Whiplash injury of the neck in a rear impact is:",
+    "options": [
+     "Hyperextension followed by hyperflexion",
+     "Hyperflexion followed by hyperextension",
+     "Pure rotation",
+     "Pure compression"
+    ],
+    "answer": 0,
+    "why": "الـwhiplash بيبدأ بفرط البسط (hyperextension) مع الصدمة من الخلف، وبعدها فرط الانثناء (hyperflexion) كرد فعل، وبيأثر على الفقرات العنقية العلوية وC5-6.",
+    "optionWhy": [
+     "صح: ده الترتيب في الصدمة الخلفية.",
+     "ده ترتيب الصدمة الأمامية.",
+     "مش دوران بسيط.",
+     "مش ضغط بسيط."
+    ]
+   },
+   {
+    "id": "fx-041",
+    "page": 110,
+    "topic": "asphyxia",
+    "stem": "In the stage of irregular breathing of violent asphyxia, death occurs in about:",
+    "options": [
+     "5 minutes",
+     "30 seconds",
+     "1 hour",
+     "24 hours"
+    ],
+    "answer": 0,
+    "why": "في مرحلة التنفس غير المنتظم (Cheyne-Stokes) الوعي بيضيع والزرقة بتزيد والحدقتين بتتوسعوا، والموت بيحصل في حدود 5 دقايق.",
+    "optionWhy": [
+     "صح: 5 دقايق.",
+     "أسرع من كده.",
+     "أطول بكتير.",
+     "مش 24 ساعة."
+    ]
+   },
+   {
+    "id": "fx-042",
+    "page": 111,
+    "topic": "asphyxia",
+    "stem": "Self-throttling (manual self-strangulation) is:",
+    "options": [
+     "Impossible, because the hand relaxes as soon as consciousness is lost",
+     "Common in suicidal cases",
+     "The usual manner in young adults",
+     "Possible if a ligature is used with the hand"
+    ],
+    "answer": 0,
+    "why": "الخنق باليد على النفس مستحيل، لأن اليد بترتخي بمجرد فقدان الوعي فبيتحرر الضغط.",
+    "optionWhy": [
+     "صح: ده السبب اللي الكتاب بيذكره.",
+     "مش شائع؛ هو مستحيل عملياً.",
+     "مش الممكن في الشباب.",
+     "الربط حاجة واليد حاجة."
+    ]
+   },
+   {
+    "id": "fx-043",
+    "page": 110,
+    "topic": "asphyxia",
+    "stem": "Semilunar nail abrasions around the mouth and nostrils indicate:",
+    "options": [
+     "Smothering",
+     "Hanging",
+     "Drowning",
+     "Carbon monoxide poisoning"
+    ],
+    "answer": 0,
+    "why": "في الكتم (smothering) بنلاقي سحجات هلالية بالأظافر حول الفم والأنف، وممكن تغيب لو كان في قماش بين اليد والوش.",
+    "optionWhy": [
+     "صح: دي العلامة الموضعية للكتم.",
+     "الشنق بيسيب علامة حبل في الرقبة.",
+     "الغرق مالوش العلامة دي.",
+     "أول أكسيد الكربون مالوش سحجات."
+    ]
+   },
+   {
+    "id": "fx-044",
+    "page": 121,
+    "topic": "sexual-offences",
+    "stem": "For consent to sexual intercourse to be free, the woman must be:",
+    "options": [
+     "Above 18 years, sane, conscious, and not under fear, fraud, narcotics or anaesthesia",
+     "Above 16 years and married",
+     "Any age if she does not resist",
+     "Above 21 years only"
+    ],
+    "answer": 0,
+    "why": "شروط الموافقة الحرة: السن فوق 18، عقل سليم، واعية، ومش تحت إكراه أو تدليس أو مخدر أو بنج، وأقصى عقوبة لو الطفلة أقل من 12 سنة.",
+    "optionWhy": [
+     "صح: دي الشروط كلها.",
+     "16 سنة مش السن القانوني المذكور.",
+     "السكوت مش موافقة.",
+     "21 مش الشرط."
+    ]
+   },
+   {
+    "id": "fx-045",
+    "page": 135,
+    "topic": "pregnancy",
+    "stem": "Fetal heart sounds can be heard by the fetal stethoscope at:",
+    "options": [
+     "24 weeks",
+     "10 weeks",
+     "16 weeks",
+     "36 weeks"
+    ],
+    "answer": 0,
+    "why": "أصوات قلب الجنين بتتسمع بالسماعة الجنينية في الأسبوع 24، أما بالموجات فوق الصوتية فمن الأسبوع 10.",
+    "optionWhy": [
+     "صح: 24 أسبوع بالسماعة العادية.",
+     "10 أسابيع بالموجات فوق الصوتية بس.",
+     "16 أسبوع هو وقت جس أجزاء الجنين.",
+     "متأخر جداً."
+    ]
+   },
+   {
+    "id": "fx-046",
+    "page": 135,
+    "topic": "pregnancy",
+    "stem": "Human chorionic gonadotrophin (HCG) appears in maternal urine:",
+    "options": [
+     "About 14 days after fertilization",
+     "On the first day after intercourse",
+     "At 8 weeks only",
+     "Only after delivery"
+    ],
+    "answer": 0,
+    "why": "المشيمة الأولية بتفرز HCG حوالي 14 يوم بعد التلقيح، وبيتطلع في البول، وده أساس اختبارات الحمل المناعية زي Gravindex.",
+    "optionWhy": [
+     "صح: 14 يوم.",
+     "بدري جداً، الإفراز لسه مبدأش.",
+     "بيظهر قبل كده بكتير.",
+     "مش بعد الولادة."
+    ]
+   },
+   {
+    "id": "fx-047",
+    "page": 146,
+    "topic": "infancy",
+    "stem": "The age of viability of a fetus is:",
+    "options": [
+     "28 weeks (7 months)",
+     "20 weeks",
+     "24 weeks",
+     "36 weeks"
+    ],
+    "answer": 0,
+    "why": "سن الحياة المستقلة 28 أسبوع (7 شهور): وزن حوالي 1500 جم وطول 35 سم، وقبل كده فيه افتراض قوي إن الطفل مش هيعيش بعيد عن الرعاية الطبية.",
+    "optionWhy": [
+     "صح: 28 أسبوع.",
+     "أقل من سن الحياة.",
+     "24 أسبوع مش السن المذكور.",
+     "أكبر من السن المذكور."
+    ]
+   },
+   {
+    "id": "fx-048",
+    "page": 146,
+    "topic": "infancy",
+    "stem": "A ring of hyperaemia at the base of the umbilical cord indicates that the infant lived for:",
+    "options": [
+     "About 1 day",
+     "About 2 days",
+     "About 1 week",
+     "About 2 weeks"
+    ],
+    "answer": 0,
+    "why": "حلقة الاحتقان حول قاعدة الحبل السري بتظهر بعد يوم، والتقرح بعد يومين، وسقوط الجدعة بعد أسبوع، وتكوين السرة بعد أسبوعين.",
+    "optionWhy": [
+     "صح: يوم واحد.",
+     "ده وقت بداية التقرح.",
+     "ده وقت سقوط الجدعة.",
+     "ده وقت تكوين السرة."
+    ]
    }
   ]
  },
@@ -1487,4 +1987,4 @@ window.CuratedBank = {
   ]
  }
 ]
-}
+    }
