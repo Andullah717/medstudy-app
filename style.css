@@ -410,3 +410,5 @@ body.noscroll { overflow: hidden; }
 .lec-info b { display: block; font-size: 15px; }
 .lec-row .btn-row { display: flex; gap: 6px; flex: 0 0 auto; }
 .lec-row .btn { padding: 8px 12px; font-size: 13px; }
+.lec-row .btn-row { flex-direction: row; flex-wrap: nowrap; }
+.lec-row .btn { width: auto; flex: 0 0 auto; }
