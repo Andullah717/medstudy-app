@@ -3012,6 +3012,195 @@ window.CuratedBank = {
      "الصداع عرض مبكر غير محدد.",
      "الدوار كذلك."
     ]
+   },
+   {
+    "id": "tox-a01",
+    "page": 64,
+    "lec": "alcohols",
+    "topic": "alcohols",
+    "stem": "Ethanol is metabolised in the liver in the following order:",
+    "options": [
+     "Alcohol dehydrogenase to acetaldehyde, then aldehyde dehydrogenase to acetic acid",
+     "Aldehyde dehydrogenase to acetic acid, then alcohol dehydrogenase to acetaldehyde",
+     "Directly to carbon dioxide and water",
+     "By conjugation with glucuronic acid only"
+    ],
+    "answer": 0,
+    "why": "الإيثانول بيتأكسد بالـalcohol dehydrogenase لأسيتالدهيد، وبعدها الـaldehyde dehydrogenase بيحوله لحمض أسيتيك، وبعدها يتكسر لثاني أكسيد كربون وماء.",
+    "optionWhy": [
+     "صح: ده الترتيب.",
+     "الترتيب مقلوب.",
+     "مش مباشرة.",
+     "الاقتران بالجلوكورونيد مسار تاني مش الأساسي."
+    ]
+   },
+   {
+    "id": "tox-a02",
+    "page": 65,
+    "lec": "alcohols",
+    "topic": "alcohols",
+    "stem": "The CNS depressant effect of ethanol is mediated by:",
+    "options": [
+     "Enhancing GABA at GABA-A receptors and blocking NMDA glutamate receptors",
+     "Blocking GABA receptors only",
+     "Stimulating NMDA receptors",
+     "Inhibiting alcohol dehydrogenase"
+    ],
+    "answer": 0,
+    "why": "الإيثانول بيقوي التأثير المثبط للـGABA على مستقبلات GABA-A وبيحجب مستقبلات NMDA للجلوتامات، وده اللي بيعمل تثبيط الجهاز العصبي المركزي.",
+    "optionWhy": [
+     "صح: الميكانيزم المذكور.",
+     "مش الحجب بس.",
+     "بيحجب مش بيحفز.",
+     "تثبيط الإنزيم مش سبب التثبيط العصبي."
+    ]
+   },
+   {
+    "id": "tox-a03",
+    "page": 65,
+    "lec": "alcohols",
+    "topic": "alcohols",
+    "stem": "A blood ethanol level of 100 mg/dL:",
+    "options": [
+     "Impairs reaction time and judgment and may cause hypoglycemia in children, but does not by itself cause coma",
+     "Causes deep coma in every adult",
+     "Is below the legal limit everywhere",
+     "Always causes respiratory depression"
+    ],
+    "answer": 0,
+    "why": "100 مجم/دل (0.7 جم/كجم إيثانول نقي) بيقلل زمن رد الفعل والحكم، وممكن يمنع استحداث الجلوكوز ويعمل نقص سكر في الأطفال ومرضى الكبد، لكنه لوحده مش كافي لعمل غيبوبة.",
+    "optionWhy": [
+     "صح: ده اللي الكتاب بيقوله.",
+     "الغيبوبة مستوى متغير حسب التحمل.",
+     "مش دقيق.",
+     "تثبيط التنفس بيحصل في المستويات الأعلى."
+    ]
+   },
+   {
+    "id": "tox-a04",
+    "page": 65,
+    "lec": "alcohols",
+    "topic": "alcohols",
+    "stem": "Hypoglycemia in acute ethanol poisoning is due to:",
+    "options": [
+     "Impaired gluconeogenesis in patients with depleted glycogen stores",
+     "Increased insulin secretion",
+     "Direct destruction of pancreatic beta cells",
+     "Increased renal glucose loss"
+    ],
+    "answer": 0,
+    "why": "نقص السكر بيحصل من تعطل استحداث الجلوكوز في حالة استنفاد مخزون الجليكوجين، وخصوصاً في الأطفال الصغار وناقصي التغذية.",
+    "optionWhy": [
+     "صح: ده الميكانيزم.",
+     "الكتاب مش بيذكر زيادة الأنسولين.",
+     "مفيش تدمير للخلايا.",
+     "مش فقد كلوي."
+    ]
+   },
+   {
+    "id": "tox-a05",
+    "page": 65,
+    "lec": "alcohols",
+    "topic": "alcohols",
+    "stem": "Hypothermia in ethanol intoxication results from:",
+    "options": [
+     "Vasodilation from an impaired vasomotor centre and impaired central thermal autoregulation",
+     "Increased sweating only",
+     "Direct action on the thyroid gland",
+     "Reduced heat loss"
+    ],
+    "answer": 0,
+    "why": "توسع الأوعية بسبب تعطل مركز الأوعية مع زيادة تدفق الدم للجلد، وتعطل التنظيم الحراري المركزي، وده بيوصل لانخفاض حرارة شديد.",
+    "optionWhy": [
+     "صح: السببين دول.",
+     "التعرق مش السبب الأساسي.",
+     "الغدة الدرقية مش داخلة.",
+     "الحقيقة العكس، فقد الحرارة بيزيد."
+    ]
+   },
+   {
+    "id": "tox-f01",
+    "page": 71,
+    "lec": "food",
+    "topic": "food",
+    "stem": "Which of the following is true of food poisoning?",
+    "options": [
+     "Multi-case simultaneous presentation with similar onset and duration and a shared food history",
+     "Single isolated case with a long incubation",
+     "Always caused by bacteria",
+     "Never fatal"
+    ],
+    "answer": 0,
+    "why": "خصائص التسمم الغذائي: ظهور عدة حالات في نفس الوقت، أعراض متشابهة في البداية والمدة، وتاريخ أكل مشترك بين مجموعة.",
+    "optionWhy": [
+     "صح: دي الخصائص التلاتة.",
+     "مفيش كده.",
+     "في فيروسات وطفيليات وكيماويات وأسماك سامة.",
+     "ممكن يكون قاتل في الرضع والمسنين وناقصي المناعة."
+    ]
+   },
+   {
+    "id": "tox-f02",
+    "page": 71,
+    "lec": "food",
+    "topic": "food",
+    "stem": "Scombroid poisoning is caused by:",
+    "options": [
+     "Histamine produced by bacterial enzymes in poorly refrigerated large fish",
+     "A preformed toxin of Staphylococcus aureus",
+     "Monosodium glutamate",
+     "Poisonous mushrooms"
+    ],
+    "answer": 0,
+    "why": "الـscombrotoxin خليط من الهيستامين ومركبات شبهه، بينتج من تأثير إنزيمات البكتيريا على أسماك كبيرة اتخزنت في تبريد سيء.",
+    "optionWhy": [
+     "صح: ده التعريف.",
+     "ده تسمم بكتيري تاني.",
+     "ده الـChinese restaurant syndrome.",
+     "ده تسمم من طعام سام طبيعي."
+    ]
+   },
+   {
+    "id": "tox-f03",
+    "page": 72,
+    "lec": "food",
+    "topic": "food",
+    "stem": "The toxin of Staphylococcus aureus in food is:",
+    "options": [
+     "Heat stable and not eliminated by cooking or boiling",
+     "Destroyed by boiling",
+     "Produced only in the gut after ingestion",
+     "A neurotoxin causing paralysis"
+    ],
+    "answer": 0,
+    "why": "توكسين المكور العنقودي مقاوم للحرارة ومش بيتدمر بالطهي أو الغليان، وده اللي بيفرق عن توكسينات تانية بتتدمر بالحرارة.",
+    "optionWhy": [
+     "صح: مقاوم للحرارة.",
+     "مش بيتدمر بالغليان.",
+     "بيتكون في الطعام قبل الأكل.",
+     "ده وصف بوتيوليزم."
+    ]
+   },
+   {
+    "id": "tox-f04",
+    "page": 72,
+    "lec": "food",
+    "topic": "food",
+    "stem": "Which group represents invasive bacteria causing food poisoning?",
+    "options": [
+     "Salmonella, Shigella, Campylobacter and invasive E. coli",
+     "S. aureus, Bacillus cereus and Clostridium perfringens",
+     "Only viruses",
+     "Mushrooms and berries"
+    ],
+    "answer": 0,
+    "why": "البكتيريا الغازية بتغزو مخاطية الأمعاء: سالمونيلا، شيغيلا، كامبيلوباكتر، إي كولاي الغازية، وفيبريو باراهيموليتيكوس. أما التوكسينية فزي المكور العنقودي والباسيلس والشلوستريديم.",
+    "optionWhy": [
+     "صح: دي المجموعة الغازية.",
+     "دول بكتيريا مفرزة للتوكسين.",
+     "الفيروسات مش بكتيريا غازية.",
+     "دي أطعمة سامة مش بكتيريا."
+    ]
    }
   ],
   "written": [
@@ -3112,6 +3301,34 @@ window.CuratedBank = {
     "lec": "gases",
     "q": "Why is carbon monoxide poisoning often misdiagnosed, and which patients should raise suspicion?",
     "model": "لأن مفيش علامة إكلينيكية موثوقة، والأعراض المبكرة غير محددة (صداع، دوار، غثيان) وبتشبه الأنفلونزا، وأغلب التعرضات في الشتاء. لازم نشك في أي أسرة أو مجموعة أشخاص عندهم نفس الأعراض في نفس المكان، وفي تلوث الهواء من الدفايات أو سخانات الغاز أو الشوايات، وفي غيبوبة غير مفسرة مع حماض استقلابي ولاكتات مرتفعة."
+   },
+   {
+    "id": "tox-aw01",
+    "page": 65,
+    "lec": "alcohols",
+    "q": "Explain the metabolism and the main mechanisms of toxicity of ethanol.",
+    "model": "الامتصاص سريع من الجهاز الهضمي والتوزيع على كل الأعضاء والسوائل، والتخلص أساساً بالأكسدة الكبدية: alcohol dehydrogenase بيحوله أسيتالدهيد، وبعدها aldehyde dehydrogenase بيحوله حمض أسيتيك، ويكتمل التأكسد لثاني أكسيد كربون وماء. التأثير الأساسي تثبيط الجهاز العصبي المركزي عن طريق تقوية GABA على GABA-A وحجب NMDA، وبيبدأ بتحرر قشري (نشوة وترنح ورأرأة) وبيوصل بجرعات أعلى لفقد المنعكسات الواقية وغيبوبة وتثبيط مركز التنفس. وكمان نقص سكر من تعطل استحداث الجلوكوز وانخفاض حرارة من توسع الأوعية وتعطل التنظيم الحراري."
+   },
+   {
+    "id": "tox-aw02",
+    "page": 65,
+    "lec": "alcohols",
+    "q": "Why are small children and malnourished patients more liable to hypoglycemia with ethanol?",
+    "model": "لأن مخزون الجليكوجين عندهم قليل أو مستنفد، والإيثانول بيعطل استحداث الجلوكوز (gluconeogenesis)، فمفيش مصدر بديل للسكر، وبتحصل غيبوبة نقص سكر ممكن تتشخص غلط كتسمم كحولي. وده اللي يخلي قياس السكر فوراً جزء من التعامل مع أي طفل أو ناقص تغذية فاقد الوعي بعد شرب كحول."
+   },
+   {
+    "id": "tox-fw01",
+    "page": 72,
+    "lec": "food",
+    "q": "Compare toxigenic with invasive bacterial food poisoning.",
+    "model": "التوكسيني: التوكسين بيتكون في الطعام قبل الأكل (أو في الأمعاء)، والحضانة قصيرة، والأعراض غالباً قيء وألم بطني بدون حرارة عالية، والعلاج دعم وليس مضاد حيوي في الأغلب، زي المكور العنقودي (توكسين مقاوم للحرارة) والباسيلس والشلوستريديم. الغازي: البكتيريا بتغزو المخاطية، الحضانة أطول، وفيه حرارة وإسهال دموي ومخاط، ومحتاج مضاد حيوي، زي السالمونيلا والشيغيلا والكامبيلوباكتر والإي كولاي الغازية."
+   },
+   {
+    "id": "tox-fw02",
+    "page": 71,
+    "lec": "food",
+    "q": "Define food poisoning and list its causes with examples.",
+    "model": "حالة ناتجة عن تناول طعام ملوث بميكروبات أو سموم ميكروبية أو مواد كيميائية، أو تناول طعام سام طبيعياً. الأسباب: أطعمة سامة (مشروم سام، توت سام، أسماك سامة)، تلوث بيولوجي بكتيري أو فيروسي أو طفيلي أو فطري، تلوث كيميائي (مبيدات، معادن ثقيلة، MSG)، وحساسية غذائية بما فيها الـscombroid من الهيستامين في الأسماك سيئة التبريد."
    }
   ]
  }
