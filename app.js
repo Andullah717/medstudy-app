@@ -269,7 +269,7 @@ function curatedToBook(entry) {
         curatedVersion: entry.version || 1,
         addedAt: new Date('2026-01-01').toISOString(),
         text: '',
-        lectures: [],
+        lectures: (entry.lectures || []).map((l) => ({ id: l.id, title: l.title, page: l.page })),
         cards: [],
         written: [],
         practical: [],
@@ -281,7 +281,19 @@ function curatedToBook(entry) {
             why: item.why,
             optionWhy: item.optionWhy,
             topic: item.topic,
+            lec: item.lec || undefined,
             ref: entry.short + ' — صفحة ' + item.page,
+            source: 'curated',
+            gen: genVersion(),
+        })),
+        written: (entry.written || []).map((w) => finishGenerated({
+            id: w.id,
+            q: w.q,
+            model: w.model,
+            kind: 'short',
+            topic: w.topic,
+            lec: w.lec || undefined,
+            ref: entry.short + ' — صفحة ' + w.page,
             source: 'curated',
             gen: genVersion(),
         })),
@@ -717,13 +729,28 @@ function renderBook(id) {
             <div class="muted small">${book.cards.length} بطاقة · ${book.mcqs.length} سؤال · ${counts.writ} مكتوب · ${counts.pracs} عملي · ${counts.mastered} متقن</div>
             <h2 style="margin-top:6px">${esc(book.title)}</h2>
             <div class="muted small" id="size-line"></div>
-            ${(book.lectures || []).length > 1 ? `
+            ${(book.lectures || []).length > 1 && !book.curated ? `
             <div class="field" style="margin:12px 0 4px">
                 <label for="lec-select">المحاضرة / الفصل</label>
                 <select id="lec-select">
                     <option value="all">كل المحاضرات (مراجعة نهائية للكتاب)</option>
                     ${book.lectures.map((l) => '<option value="' + l.id + '"' + (curLec(book.id) === l.id ? ' selected' : '') + '>' + esc(lt(l.title)) + ' (' + lecCount(book, l.id) + ')</option>').join('')}
                 </select>
+            </div>` : ''}
+            ${(book.curated && (book.lectures || []).length) ? `
+            <div class="muted small" style="margin:14px 0 2px">المحاضرات — اختار محاضرة وراجعها لوحدها</div>
+            <div class="lec-list">
+            ${book.lectures.map((l) => {
+                const lm = (book.mcqs || []).filter((i) => i.lec === l.id).length;
+                const lw = (book.written || []).filter((i) => i.lec === l.id).length;
+                return `<div class="lec-row">
+                    <div class="lec-info"><b>${esc(lt(l.title))}</b><div class="muted small">${lm} سؤال · ${lw} مكتوب</div></div>
+                    <div class="btn-row">
+                        <button class="btn" data-lec-mcq="${l.id}" ${lm ? '' : 'disabled'}>امتحان</button>
+                        <button class="btn" data-lec-writ="${l.id}" ${lw ? '' : 'disabled'}>مكتوب</button>
+                    </div>
+                </div>`;
+            }).join('')}
             </div>` : ''}
             <div class="muted small" style="margin:10px 0 6px">الصعوبة</div>
             ${levelChips()}
@@ -777,6 +804,12 @@ function renderBook(id) {
     `;
 
     bindChips();
+    $$('[data-lec-mcq]').forEach((button) => {
+        button.onclick = () => { state.lecSel = { book: book.id, lec: button.dataset.lecMcq }; startSession('mcqs', book.id); };
+    });
+    $$('[data-lec-writ]').forEach((button) => {
+        button.onclick = () => { state.lecSel = { book: book.id, lec: button.dataset.lecWrit }; startSession('written', book.id); };
+    });
     const lecSelect = $('#lec-select');
     if (lecSelect) lecSelect.onchange = () => { state.lecSel = { book: book.id, lec: lecSelect.value }; render(); };
     $('#study-writ').onclick = () => startSession('written', book.id);
@@ -1909,4 +1942,4 @@ function openViewer(url, pins, shown) {
     document.addEventListener('keydown', function onKey(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } });
     el._state = st;
     el.id = 'viewer';
-                  }
+       }
