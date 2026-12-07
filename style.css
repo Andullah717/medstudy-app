@@ -402,3 +402,11 @@ body.noscroll { overflow: hidden; }
 .optwhy li b{color:var(--teal-dark);margin-inline-end:6px}
 .optwhy li[data-kind="right"]{background:#e4f2ec;border:1px solid #bfe0d2}
 .optwhy li[data-kind="wrong"]{background:#fdeceb;border:1px solid #f3cfcc}
+
+/* lecture rows in the book page */
+.lec-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line, #eee); }
+.lec-row:last-child { border-bottom: 0; }
+.lec-info { min-width: 0; }
+.lec-info b { display: block; font-size: 15px; }
+.lec-row .btn-row { display: flex; gap: 6px; flex: 0 0 auto; }
+.lec-row .btn { padding: 8px 12px; font-size: 13px; }
