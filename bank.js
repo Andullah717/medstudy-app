@@ -2424,6 +2424,321 @@ window.CuratedBank = {
     ],
     "why": "الكتاب: الجلد البارد الرطب مع المنومات، والجاف مع مضادات الكولين، والاحمرار مع أول أكسيد الكربون الشديد أو مضادات الكولين.",
     "lec": "gen"
+   },
+   {
+    "id": "tox-h01",
+    "page": 22,
+    "lec": "house",
+    "topic": "house",
+    "stem": "Alkalis differ from acids in causing:",
+    "options": [
+     "Liquefactive necrosis with saponification and continued penetration",
+     "Coagulative necrosis with an eschar that limits damage",
+     "Immediate coagulative necrosis only",
+     "No tissue damage at all"
+    ],
+    "answer": 0,
+    "why": "القلويات بتعمل نخر مميّع (liquefactive) مع تصبّن (saponification) وبتفضل تنفذ للأنسجة العميقة، أما الأحماض فبتعمل نخر تخثري فوري بيعمل eschar بيحد من الانتشار.",
+    "optionWhy": [
+     "صح: ده الفرق الأساسي.",
+     "ده تأثير الأحماض.",
+     "ده الأحماض.",
+     "القلويات خطيرة جداً وبتعمل تلف واسع."
+    ]
+   },
+   {
+    "id": "tox-h02",
+    "page": 22,
+    "lec": "house",
+    "topic": "house",
+    "stem": "Nitric acid on the skin produces:",
+    "options": [
+     "Yellow discoloration",
+     "Black slough",
+     "Bleaching of the tissue",
+     "No colour change"
+    ],
+    "answer": 0,
+    "why": "الكتاب بيحدد ألوان: حمض الكبريتيك بيسيب slough أسود، والنيتريك بيسيب لون أصفر، والقلويات بتعمل تبييض للأنسجة.",
+    "optionWhy": [
+     "صح: الأصفر للنيتريك.",
+     "ده حمض الكبريتيك.",
+     "ده القلويات.",
+     "في تغير واضح في اللون."
+    ]
+   },
+   {
+    "id": "tox-h03",
+    "page": 22,
+    "lec": "house",
+    "topic": "house",
+    "stem": "Which corrosives have both local and systemic effects?",
+    "options": [
+     "Carbolic acid and oxalic acid",
+     "Sulfuric acid and hydrochloric acid",
+     "Sodium hydroxide and ammonia",
+     "Button batteries only"
+    ],
+    "answer": 0,
+    "why": "الأحماض غير العضوية والقلويات وأملاح المعادن الثقيلة والبطاريات ليها تأثير موضعي، أما الكاربوليك والأوكساليك فليهم تأثير موضعي وجهازي.",
+    "optionWhy": [
+     "صح: دول الاتنين اللي الكتاب بيذكرهم.",
+     "دول تأثيرهم موضعي.",
+     "القلويات تأثيرها موضعي أساساً.",
+     "البطارية موضعية."
+    ]
+   },
+   {
+    "id": "tox-h04",
+    "page": 23,
+    "lec": "house",
+    "topic": "house",
+    "stem": "Endoscopy after corrosive ingestion is contraindicated in:",
+    "options": [
+     "Airway obstruction and signs of perforation",
+     "Any intentional ingestion",
+     "Ingestion of acid only",
+     "Children under 12"
+    ],
+    "answer": 0,
+    "why": "المنظار بيتعمل لكل الحالات المتعمدة أو اللي عليها علامات شدة، ويفضل خلال 12 ساعة، وممنوع لو فيه انسداد مجرى هوائي أو علامات ثقب.",
+    "optionWhy": [
+     "صح: دول المانعين المذكورين.",
+     "التعمد من دواعي عمل المنظار مش مانع.",
+     "الحمض مش مانع في حد ذاته.",
+     "السن مش مانع مطلق."
+    ]
+   },
+   {
+    "id": "tox-h05",
+    "page": 23,
+    "lec": "house",
+    "topic": "house",
+    "stem": "A barium swallow after corrosive ingestion is done to show stenosis at:",
+    "options": [
+     "21 days post ingestion",
+     "24 hours post ingestion",
+     "1 week post ingestion",
+     "3 months post ingestion"
+    ],
+    "answer": 0,
+    "why": "البلع بالباريوم بيتعمل بعد 21 يوم لبيان مكان التضيق، لأن التليف والتضيق بياخدوا أسابيع.",
+    "optionWhy": [
+     "صح: 21 يوم.",
+     "بدري، لسه ممكن يكون فيه خطر ثقب.",
+     "بدري على تشكل التضيق.",
+     "متأخر زيادة."
+    ]
+   },
+   {
+    "id": "tox-m01",
+    "page": 36,
+    "lec": "med",
+    "topic": "med",
+    "stem": "The toxic metabolite of paracetamol is:",
+    "options": [
+     "N-acetyl-p-benzoquinone imine (NAPQI)",
+     "Glucuronide conjugate",
+     "Sulfate conjugate",
+     "Salicylate"
+    ],
+    "answer": 0,
+    "why": "المسار الأكبر (90%) اقتران بالجلوكورونيد والكبريتات غير سام، والمسار الأصغر (4%) عن طريق CYP بيعمل NAPQI السام اللي الجلوتاثيون بيحوله لمركب غير سام.",
+    "optionWhy": [
+     "صح: ده الـNAPQI.",
+     "ده مسار غير سام.",
+     "ده مسار غير سام.",
+     "ده مش من استقلاب الباراسيتامول."
+    ]
+   },
+   {
+    "id": "tox-m02",
+    "page": 36,
+    "lec": "med",
+    "topic": "med",
+    "stem": "In paracetamol overdose, liver damage occurs because:",
+    "options": [
+     "Glutathione stores are depleted and NAPQI binds hepatic cell proteins causing centrilobular necrosis",
+     "The conjugative pathways produce more non-toxic conjugates",
+     "Renal excretion stops completely",
+     "Salicylate accumulates in the liver"
+    ],
+    "answer": 0,
+    "why": "في الجرعة الزائدة مسارات الاقتران بتتشبع، فالـNAPQI بيزيد ويستنفد الجلوتاثيون، وبعدها بيتربط ببروتينات الخلية الكبدية ويعمل نخر في المنطقة المركزية للفصيص.",
+    "optionWhy": [
+     "صح: ده الميكانيزم.",
+     "الاقتران بيتشبع مش بيزيد.",
+     "المشكلة مش في الكلى أساساً.",
+     "الساليسيلات مش موجودة هنا."
+    ]
+   },
+   {
+    "id": "tox-m03",
+    "page": 37,
+    "lec": "med",
+    "topic": "med",
+    "stem": "A single paracetamol dose that has a reasonable likelihood of causing toxicity in adults is above:",
+    "options": [
+     "7.5 grams",
+     "1 gram",
+     "3 grams",
+     "20 grams"
+    ],
+    "answer": 0,
+    "why": "الجرعة السامة في الكبار أعلى من 7.5 جم، وفي الأطفال 150 مجم/كجم، ومع ذلك الجرعات غير المتعمدة في الأطفال نادراً بتعمل مرض شديد.",
+    "optionWhy": [
+     "صح: 7.5 جم.",
+     "أقل بكتير.",
+     "أقل من الحد المذكور.",
+     "أعلى من الحد المذكور."
+    ]
+   },
+   {
+    "id": "tox-m04",
+    "page": 37,
+    "lec": "med",
+    "topic": "med",
+    "stem": "In which phase of paracetamol poisoning does fulminant hepatic failure occur?",
+    "options": [
+     "Phase III (72 to 96 hours)",
+     "Phase I (30 min to 24 hours)",
+     "Phase II (24 to 72 hours)",
+     "Phase IV (4 days to 3 weeks)"
+    ],
+    "answer": 0,
+    "why": "المرحلة الثالثة (72-96 ساعة) هي فشل الكبد الصاعق: يرقان وعيوب تجلط واعتلال دماغي، وممكن تكون قابلة للعكس.",
+    "optionWhy": [
+     "صح: المرحلة الثالثة.",
+     "دي أعراض هضمية بسيطة.",
+     "دي زيادة الإنزيمات مع تحسن ظاهري.",
+     "دي فترة التعافي."
+    ]
+   },
+   {
+    "id": "tox-m05",
+    "page": 37,
+    "lec": "med",
+    "topic": "med",
+    "stem": "Serum paracetamol concentration for the Rumack-Matthew nomogram should be drawn:",
+    "options": [
+     "4 or more hours after a single ingestion",
+     "Immediately after ingestion",
+     "12 hours after ingestion",
+     "Only if symptoms appear"
+    ],
+    "answer": 0,
+    "why": "العينة بتتسحب بعد 4 ساعات أو أكثر من تعاطي جرعة واحدة، وتتحط على الـnomogram لتحديد احتمال التسمم ودواعي الـNAC.",
+    "optionWhy": [
+     "صح: 4 ساعات أو أكثر.",
+     "مبكر جداً ومش بيدي نتيجة معبرة.",
+     "متأخر، بيضيع وقت العلاج.",
+     "الأعراض مش شرط."
+    ]
+   },
+   {
+    "id": "tox-g01",
+    "page": 59,
+    "lec": "gases",
+    "topic": "gases",
+    "stem": "The affinity of carbon monoxide for haemoglobin compared with oxygen is:",
+    "options": [
+     "250 times greater",
+     "2 times greater",
+     "Equal",
+     "250 times less"
+    ],
+    "answer": 0,
+    "why": "CO بيترابط مع الهيموجلوبين بضعف تقارب الأكسجين 250 مرة، فبيقلل تشبع الأكسجين وقدرة الدم على الحمل.",
+    "optionWhy": [
+     "صح: 250 مرة.",
+     "أقل بكتير.",
+     "مش متساوي.",
+     "العكس تماماً."
+    ]
+   },
+   {
+    "id": "tox-g02",
+    "page": 59,
+    "lec": "gases",
+    "topic": "gases",
+    "stem": "Carbon monoxide shifts the oxyhaemoglobin dissociation curve:",
+    "options": [
+     "To the left, impairing oxygen delivery to tissues",
+     "To the right, improving oxygen delivery",
+     "It does not change the curve",
+     "Downwards only"
+    ],
+    "answer": 0,
+    "why": "إزاحة المنحنى لليسار معناها إن الأكسجين بيلتصق بالهيموجلوبين أكثر وبيتنقل للأنسجة بصعوبة، وده بيفاقم نقص الأكسجين الخلوي.",
+    "optionWhy": [
+     "صح: الإزاحة لليسار.",
+     "اليمين معناها تحسن النقل، وده مش اللي بيحصل.",
+     "المنحنى بيتغير.",
+     "مش للأسفل بس."
+    ]
+   },
+   {
+    "id": "tox-g03",
+    "page": 60,
+    "lec": "gases",
+    "topic": "gases",
+    "stem": "Cherry-red skin colour in carbon monoxide poisoning:",
+    "options": [
+     "Occurs only after excessive exposure",
+     "Is the earliest and most reliable sign",
+     "Is present in every case",
+     "Indicates mild poisoning only"
+    ],
+    "answer": 0,
+    "why": "اللون الأحمر الكرزي بيظهر بس بعد التعرض الشديد، وممكن يكون نتيجة توسع الأوعية مع نقص التروية، ومش علامة يعتمد عليها.",
+    "optionWhy": [
+     "صح: بعد التعرض الشديد.",
+     "مش مبكر ولا موثوق.",
+     "مش في كل الحالات.",
+     "بالعكس، بيتأخر."
+    ]
+   },
+   {
+    "id": "tox-g04",
+    "page": 60,
+    "lec": "gases",
+    "topic": "gases",
+    "stem": "The most common misdiagnosis of carbon monoxide poisoning is:",
+    "options": [
+     "Influenza",
+     "Acute appendicitis",
+     "Migraine with aura",
+     "Diabetic ketoacidosis"
+    ],
+    "answer": 0,
+    "why": "الأعراض المبكرة غير محددة وبتشبه الأنفلونزا: صداع ودوار وغثيان، وأغلب التعرضات في الشتاء، فبيتشخص غلط كأنفلونزا.",
+    "optionWhy": [
+     "صح: الأنفلونزا.",
+     "مش الشائع.",
+     "الصداع موجود لكن التشخيص الغلط الشائع أنفلونزا.",
+     "مش الشائع."
+    ]
+   },
+   {
+    "id": "tox-g05",
+    "page": 60,
+    "lec": "gases",
+    "topic": "gases",
+    "stem": "Which finding reflects the toxic effect of carbon monoxide better than the COHb level?",
+    "options": [
+     "Metabolic acidosis with elevated lactate",
+     "Cherry-red skin colour",
+     "Headache",
+     "Dizziness"
+    ],
+    "answer": 0,
+    "why": "الحماض الاستقلابي مع ارتفاع اللاكتات بيعكس تأثير نقص الأكسجين على الأنسجة أدق من مستوى الكربوكسي هيموجلوبين، لأنه بيتأثر بالتوقيت والعلاج بالأكسجين.",
+    "optionWhy": [
+     "صح: ده اللي الكتاب بيقوله.",
+     "اللون الكرزي متأخر ومش موثوق.",
+     "الصداع عرض مبكر غير محدد.",
+     "الدوار كذلك."
+    ]
    }
   ],
   "written": [
@@ -2482,6 +2797,48 @@ window.CuratedBank = {
     "lec": "gen",
     "q": "When is activated charcoal used and which poisons does it not adsorb?",
     "model": "الفحم المنشط بيُمتز عليه معظم السموم العضوية، ويستخدم في أول ساعة تقريباً وبجرعات متكررة في بعض الحالات. مش بيُمتز: المعادن زي الحديد والليثيوم والرصاص والزئبق، والكحولات، والأحماض والقلويات."
+   },
+   {
+    "id": "tox-hw01",
+    "page": 22,
+    "lec": "house",
+    "q": "Classify corrosives according to their action and explain the pathological difference between acids and alkalis.",
+    "model": "حسب التأثير: مواد تأثيرها موضعي (أحماض غير عضوية وقلويات وأملاح معادن ثقيلة وبطاريات زر)، ومواد تأثيرها موضعي وجهازي (كاربوليك وأوكساليك). الأحماض بتعمل نخر تخثري فوري بيعمل eschar بيحد من انتشار التلف. القلويات بتعمل نخر مميّع مع تصبّن، وبتنفذ للأنسجة العميقة فتلفها أوسع."
+   },
+   {
+    "id": "tox-hw02",
+    "page": 23,
+    "lec": "house",
+    "q": "Write the role of endoscopy in corrosive ingestion: timing, contraindications and grading.",
+    "model": "المنظار بيتعمل لكل حالة تعمد أو حالة عليها علامات شدة، ويفضل خلال 12 ساعة. ممنوع لو فيه انسداد مجرى هوائي أو علامات ثقب. التصنيف: درجة أولى احتقان ووذمة، درجة تانية تدمير المخاطية، درجة تالتة تدمير كل الطبقات."
+   },
+   {
+    "id": "tox-mw01",
+    "page": 36,
+    "lec": "med",
+    "q": "Explain the mechanism of paracetamol-induced liver injury.",
+    "model": "90% من الجرعة العلاجية بيتقترن بالجلوكورونيد والكبريتات فيبقى غير سام. 4% بيمشي في مسار CYP وبيطلع NAPQI السام، والجلوتاثيون بيحوله لغير سام. في الجرعة الزائدة مسارات الاقتران بتتشبع، الـNAPQI بيزيد والجلوتاثيون بيستنفد، فيتربط ببروتينات الخلية الكبدية ويعمل نخر مركزي فصيصي، وكمان نخر أنابيب الكلى."
+   },
+   {
+    "id": "tox-mw02",
+    "page": 37,
+    "lec": "med",
+    "q": "Describe the four phases of paracetamol poisoning and when liver enzymes peak.",
+    "model": "المرحلة الأولى 30 دقيقة - 24 ساعة: أعراض هضمية بسيطة أو لا شيء. الثانية 24-72 ساعة: ألم في المراق الأيمن وارتفاع AST وALT والبيليروبين وزيادة زمن البروثرومبين. الثالثة 72-96 ساعة: فشل كبدي صاعق يرقان واعتلال تجلط واعتلال دماغي، وقابلة للعكس. الرابعة 4 أيام - 3 أسابيع: التعافي. الإنزيمات بتبدأ ترتفع في 24 ساعة وبتوصل القمة عند 72 ساعة، والتسمم بيعتبر AST/ALT أكبر من 1000 وحدة/لتر."
+   },
+   {
+    "id": "tox-gw01",
+    "page": 59,
+    "lec": "gases",
+    "q": "Explain the mechanisms by which carbon monoxide causes tissue hypoxia.",
+    "model": "أولاً بيرتبط بالهيموجلوبين بتقارب 250 ضعف الأكسجين فيقلل التشبع والقدرة على حمل الأكسجين. ثانياً بيزيح منحنى تفكك الأوكسي هيموجلوبين لليسار فيصعّب إطلاق الأكسجين للأنسجة. ثالثاً بيثبط السيتوكروم أوكسيديز مباشرة. رابعاً بيرتبط بالميوجلوبين ويضعف انقباض عضلة القلب. خامساً بيعمل إطلاق أكسيد النيتريك من الصفائح فيحدث توسع وعائي."
+   },
+   {
+    "id": "tox-gw02",
+    "page": 60,
+    "lec": "gases",
+    "q": "Why is carbon monoxide poisoning often misdiagnosed, and which patients should raise suspicion?",
+    "model": "لأن مفيش علامة إكلينيكية موثوقة، والأعراض المبكرة غير محددة (صداع، دوار، غثيان) وبتشبه الأنفلونزا، وأغلب التعرضات في الشتاء. لازم نشك في أي أسرة أو مجموعة أشخاص عندهم نفس الأعراض في نفس المكان، وفي تلوث الهواء من الدفايات أو سخانات الغاز أو الشوايات، وفي غيبوبة غير مفسرة مع حماض استقلابي ولاكتات مرتفعة."
    }
   ]
  }
