@@ -1959,6 +1959,90 @@ window.CuratedBank = {
      "المبلغ مش مهم، الفعل نفسه ممنوع."
     ],
     "lec": "colleagues"
+   },
+   {
+    "id": "mpc-d01",
+    "page": 54,
+    "lec": "dilemmas",
+    "topic": "dilemmas",
+    "stem": "In the framework for solving ethical dilemmas, examining each potential action means asking:",
+    "options": [
+     "Which principles support it, which are violated, and what are its consequences",
+     "Only whether it is legal",
+     "Only what the patient's family wants",
+     "Whether it is the cheapest option"
+    ],
+    "answer": 0,
+    "why": "الخطوة الثالثة في الإطار: تفحص كل تصرف محتمل — مبادئ إيه بتدعمه، مبادئ إيه بيخالفها، وإيه نتائجه المحتملة.",
+    "optionWhy": [
+     "صح: دي الأسئلة التلاتة.",
+     "القانون جزء مش كل التحليل.",
+     "رأي الأسرة مش معيار أخلاقي كافي.",
+     "التكلفة مش محور التحليل الأخلاقي."
+    ]
+   },
+   {
+    "id": "mpc-d02",
+    "page": 54,
+    "lec": "dilemmas",
+    "topic": "dilemmas",
+    "stem": "Recording the justification for the chosen action is important because:",
+    "options": [
+     "It documents the reasoning under uncertainty for later review",
+     "It replaces the need to consult colleagues",
+     "It guarantees the decision was correct",
+     "It transfers responsibility to the record"
+    ],
+    "answer": 0,
+    "why": "تسجيل التبرير بيوثق المنطق اللي اتخذت على أساسه القرار في ظل عدم اليقين، وبيراجع بعد كده ويدعم الشفافية.",
+    "optionWhy": [
+     "صح: توثيق المنطق.",
+     "الاستشارة لسه ممكنة ومطلوبة.",
+     "مفيش ضمان للصحة.",
+     "المسؤولية بتفضل عليك."
+    ]
+   },
+   {
+    "id": "mpc-d03",
+    "page": 55,
+    "lec": "dilemmas",
+    "topic": "dilemmas",
+    "stem": "Which of the following are factors influencing ethical decisions according to the framework?",
+    "options": [
+     "Context, values, rules, and the person's motives and the consequences",
+     "Only hospital policy",
+     "Only the doctor's experience",
+     "Only the patient's age"
+    ],
+    "answer": 0,
+    "why": "العوامل المؤثرة: السياق والظروف الاجتماعية، القيم المستمدة من المعتقدات الشخصية، القواعد من المؤسسة أو النظريات الأخلاقية، ودوافع الشخص ونتائج الفعل.",
+    "optionWhy": [
+     "صح: الأربعة.",
+     "السياسة جزء من القواعد بس.",
+     "الخبرة مش من العوامل المذكورة.",
+     "السن مش عامل مستقل."
+    ]
+   },
+   {
+    "id": "mpc-d04",
+    "page": 55,
+    "lec": "dilemmas",
+    "topic": "dilemmas",
+    "stem": "A young practitioner whose approach to ethical issues is dominated by beneficence risks:",
+    "options": [
+     "A bias towards paternalism",
+     "A bias towards autonomy only",
+     "Ignoring the patient completely",
+     "Nothing, beneficence is always enough"
+    ],
+    "answer": 0,
+    "why": "الاعتماد على مبدأ النفع لوحده ممكن يعمل تحيز ناحية الأبوية (paternalism)، والتحليل المتوازن بيحتاج المبادئ الأربعة مع بعض.",
+    "optionWhy": [
+     "صح: التحيز للأبوية.",
+     "ده تحيز ناحية الاستقلالية.",
+     "مش تجاهل كامل.",
+     "مبدأ واحد مش كافي."
+    ]
    }
   ],
   "written": [
@@ -2017,6 +2101,20 @@ window.CuratedBank = {
     "lec": "pp",
     "q": "What is the ethical position on euthanasia and assistance in suicide, and what is offered instead?",
     "model": "غير قانوني في معظم البلاد وممنوع في معظم مواثيق أخلاقيات المهنة، فمينفعش الطبيب يشارك. البديل هو شرح الحدود القانونية وتقديم رعاية تلطيفية كاملة لتخفيف الألم والأعراض. ومفيش فرق أخلاقي أو قانوني بين withholding وwithdrawal للعلاج."
+   },
+   {
+    "id": "mpc-dw01",
+    "page": 54,
+    "lec": "dilemmas",
+    "q": "Outline the steps for solving an ethical dilemma.",
+    "model": "تحديد المشكلة الأخلاقية وجمع الحقائق، وتحديد الاعتبارات ذات الصلة (القواعد المهنية، حقوق الأفراد، المبادئ الأربعة)، وتفحص كل تصرف محتمل: مبادئ إيه بتدعمه وبتحالفها ونتائجه، ومناقشة البدائل واختيار الأفضل، وطلب مساعدة الزملاء أو المستشار القانوني أو لجنة الأخلاقيات لو مبدأ مهم بيتحدى، ثم اتخاذ القرار مع إدراك حدود الثقة، وتسجيل التبرير."
+   },
+   {
+    "id": "mpc-dw02",
+    "page": 56,
+    "lec": "dilemmas",
+    "q": "What are the main questions asked when resolving a moral issue in clinical practice?",
+    "model": "أي تصرف في مصلحة المريض؟ أي تصرف بينمي الفضائل الأخلاقية؟ أي تصرف بيخالف حقوق الآخرين؟ أي تصرف بيعامل الكل بنفس الطريقة بدون تحيز أو تمييز؟ وأي مبادئ أخلاقية بيتم تعزيزها أو مخالفتها في كل قرار؟"
    }
   ]
  },
