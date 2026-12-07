@@ -1082,6 +1082,258 @@ window.CuratedBank = {
      "ده وقت تكوين السرة."
     ],
     "lec": "infancy"
+   },
+   {
+    "id": "fx-p01",
+    "page": 30,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Segmentation of the retinal vessels and pallor of the optic disc start:",
+    "options": [
+     "15 minutes after death",
+     "2 hours after death",
+     "6 hours after death",
+     "24 hours after death"
+    ],
+    "answer": 0,
+    "why": "تقطع أوعية الشبكية وشحوب القرص البصري بيبدأ بعد ربع ساعة من الوفاة، وده من أوائل علامات الموت.",
+    "optionWhy": [
+     "صح: 15 دقيقة.",
+     "متأخر.",
+     "متأخر.",
+     "متأخر جداً."
+    ]
+   },
+   {
+    "id": "fx-p02",
+    "page": 30,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Cloudiness and opacity of the cornea appear after:",
+    "options": [
+     "2 hours",
+     "15 minutes",
+     "12 hours",
+     "3 days"
+    ],
+    "answer": 0,
+    "why": "القرنية بتعتم بعد ساعتين من الوفاة، وقبلها بيحصل انخفاض في ضغط العين بعد نص ساعة وغياب المنعكسات.",
+    "optionWhy": [
+     "صح: ساعتين.",
+     "ده وقت تقطع أوعية الشبكية.",
+     "متأخر.",
+     "متأخر جداً."
+    ]
+   },
+   {
+    "id": "fx-p03",
+    "page": 31,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "The body loses heat at a rate of about:",
+    "options": [
+     "1 to 1.5 degrees Celsius per hour",
+     "0.1 degree per hour",
+     "5 degrees per hour",
+     "10 degrees per hour"
+    ],
+    "answer": 0,
+    "why": "الجسم بيفقد 1-1.5 درجة في الساعة، وبيوصل لحرارة الجو في حوالي 18 ساعة في الشتاء، ومعدل التبريد بيتأثر بالسن والجنس والسمنة والبيئة وسبب الوفاة.",
+    "optionWhy": [
+     "صح: 1-1.5 درجة/ساعة.",
+     "أقل من كده بكتير.",
+     "أعلى بكتير.",
+     "غير واقعي."
+    ]
+   },
+   {
+    "id": "fx-p04",
+    "page": 31,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Postmortem caloricity (rise of body temperature after death) is seen in:",
+    "options": [
+     "Pontine haemorrhage, asphyxia and infection",
+     "Carbon monoxide poisoning only",
+     "Drowning only",
+     "Chronic kidney disease"
+    ],
+    "answer": 0,
+    "why": "الـPM caloricity ارتفاع 2-3 درجات بعد الوفاة ثم يبرد عادي، وبيحصل في نزيف الجسر والاختناق والعدوى.",
+    "optionWhy": [
+     "صح: دول الأمثلة المذكورة.",
+     "أول أكسيد الكربون بيسيب الجسم دافي مش بيرفع الحرارة.",
+     "الغرق مالوش علاقة.",
+     "الفشل الكلوي مش من الأسباب."
+    ]
+   },
+   {
+    "id": "fx-p05",
+    "page": 32,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Hypostasis starts to appear within how long after death, and becomes fixed after how long?",
+    "options": [
+     "2 hours and 8 hours",
+     "15 minutes and 2 hours",
+     "8 hours and 24 hours",
+     "1 hour and 12 hours"
+    ],
+    "answer": 0,
+    "why": "الـhypostasis بيبدأ يبان خلال ساعتين، وبيوصل لحده الأقصى ويثبت في حوالي 8 ساعات بسبب تجلط الدم، وبعدها لو اتغير وضع الجسم مكانه مبيتغيرش.",
+    "optionWhy": [
+     "صح: ساعتين و8 ساعات.",
+     "أرقام أقل من المذكور.",
+     "الـ8 ساعات هي التثبيت مش البداية.",
+     "مش الأرقام المذكورة."
+    ]
+   },
+   {
+    "id": "fx-p06",
+    "page": 32,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "A red postmortem lividity suggests death from:",
+    "options": [
+     "Carbon monoxide or cyanide poisoning, or from cold",
+     "Nitrite poisoning",
+     "Natural causes",
+     "Haemorrhage"
+    ],
+    "answer": 0,
+    "why": "الأحمر في أول أكسيد الكربون والسيانيد والوفاة من البرد (red asphyxia)، والداكن الأزرق في الاختناق، والبني في النتريت، والفاتح الأزرق في الموت الطبيعي.",
+    "optionWhy": [
+     "صح: الأحمر للـCO والسيانيد والبرد.",
+     "النتريت بيدي لون بني.",
+     "الطبيعي فاتح أزرق.",
+     "النزف بيدي hypostasis غير واضح الحدود."
+    ]
+   },
+   {
+    "id": "fx-p07",
+    "page": 33,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Rigor mortis starts after death in which order?",
+    "options": [
+     "Small muscles of the face, then neck, trunk, upper limbs, legs, and last the fingers and toes",
+     "Legs first, then face",
+     "Fingers and toes first, then the rest",
+     "All muscles at the same time"
+    ],
+    "answer": 0,
+    "why": "التيبس بيبدأ بعد ساعتين في عضلات الوجه الصغيرة، بعدها الرقبة والجذع والأطراف العلوية والسفلية، وآخر حاجة صوابع اليدين والرجلين، وبياخد 12 ساعة يتكون.",
+    "optionWhy": [
+     "صح: ده الترتيب.",
+     "العكس.",
+     "الصوابع آخر حاجة.",
+     "مش في نفس الوقت."
+    ]
+   },
+   {
+    "id": "fx-p08",
+    "page": 33,
+    "lec": "pm",
+    "topic": "pm",
+    "stem": "Postmortem hypostasis differs from a bruise in that hypostasis:",
+    "options": [
+     "Is intravascular, ill-defined at the edges, and disappears on cutting and washing",
+     "Is extravascular with leucocytic infiltration",
+     "Is antemortem in timing",
+     "Shows colour changes over time"
+    ],
+    "answer": 0,
+    "why": "الـhypostasis داخل الأوعية، حدوده غير واضحة، وبيختفي بالقطع والغسل، ومفيش ارتشاح خلوي بالميكروسكوب — وده اللي بيفرقه عن الكدمة.",
+    "optionWhy": [
+     "صح: دي الفروق.",
+     "ده وصف الكدمة.",
+     "الـhypostasis بعد الوفاة.",
+     "تغير اللون بمرور الوقت في الكدمة."
+    ]
+   },
+   {
+    "id": "fx-o01",
+    "page": 58,
+    "lec": "organs",
+    "topic": "organs",
+    "stem": "In a suicidal cut throat, the wound is typically:",
+    "options": [
+     "Above the thyroid cartilage, oblique, deep on the left and tailing to the right, with hesitation marks",
+     "Below the thyroid cartilage, transverse and deep all through",
+     "Multiple and deep all through with no hesitation marks",
+     "Associated with a missing weapon"
+    ],
+    "answer": 0,
+    "why": "جرح الانتحار بيكون فوق مستوى الغضروف الدرقي، مائل، عميق ناحية الشمال وبيخف ناحية اليمين، وسطحه مائل، وممكن يكون فيه hesitation marks، والسلاح عادة موجود.",
+    "optionWhy": [
+     "صح: دي صفات الانتحار.",
+     "دي صفات الجريمة.",
+     "دي صفات الجريمة.",
+     "السلاح في الانتحار عادة موجود."
+    ]
+   },
+   {
+    "id": "fx-o02",
+    "page": 58,
+    "lec": "organs",
+    "topic": "organs",
+    "stem": "Hesitation marks are:",
+    "options": [
+     "Superficial cuts at the beginning of a suicidal cut wound",
+     "Marks left by the assailant's weapon",
+     "Bruises from a ligature",
+     "Postmortem abrasions"
+    ],
+    "answer": 0,
+    "why": "الـhesitation marks سطوح قطع سطحية في بداية الجرح الانتحاري، بيعملها الشخص قبل ما يتجرأ على القطع العميق.",
+    "optionWhy": [
+     "صح: ده تعريفها.",
+     "مش من سلاح الجاني.",
+     "مش من الحبل.",
+     "مش بعد الوفاة."
+    ]
+   },
+   {
+    "id": "fx-o03",
+    "page": 58,
+    "lec": "organs",
+    "topic": "organs",
+    "stem": "In a homicidal cut throat, the weapon at the scene is:",
+    "options": [
+     "Usually absent, and another may be left to mislead the authorities",
+     "Usually present and grasped by cadaveric spasm",
+     "Always the victim's own knife",
+     "Irrelevant to the diagnosis"
+    ],
+    "answer": 0,
+    "why": "في الجريمة السلاح عادة مش موجود، وأحياناً بيتساب سلاح تاني لتضليل التحقيق، وفي الانتحار عادة موجود وممكن يكون ممسوك بـcadaveric spasm.",
+    "optionWhy": [
+     "صح: عادة غايب.",
+     "دي صفة الانتحار.",
+     "مش شرط.",
+     "السلاح من أهم الفروق."
+    ]
+   },
+   {
+    "id": "fx-o04",
+    "page": 58,
+    "lec": "organs",
+    "topic": "organs",
+    "stem": "The direction of a suicidal cut throat is described as:",
+    "options": [
+     "Oblique, cutting the skin at a higher level than the subcutaneous tissues and muscles",
+     "Transverse and at the same level for all layers",
+     "Vertical through all layers",
+     "Random with no pattern"
+    ],
+    "answer": 0,
+    "why": "الجرح الانتحاري مائل (slanting): بيقطع الجلد في مستوى أعلى من الأنسجة تحت الجلد والعضلات، أما الجرمي فمستعرض وبيمر بنفس المستوى.",
+    "optionWhy": [
+     "صح: مائل وسطحه أعلى.",
+     "دي صفة الجرمي.",
+     "مش رأسي.",
+     "الانتحار له نمط واضح."
+    ]
    }
   ],
   "written": [
@@ -1231,6 +1483,27 @@ window.CuratedBank = {
     "lec": "infancy",
     "q": "What is the age of viability, and what are its criteria?",
     "model": "28 أسبوع حمل (7 شهور): وزن حوالي 1500 جم وطول 35 سم، جلد مجعد لقلة الدهن تحت الجلد، مركز تعظم في عظمة الكاحل، والخصيتان عند الحلقة الأربية الداخلية. وقبل السن ده فيه افتراض قوي إن الطفل مش هيعيش بعيد عن الرعاية الطبية."
+   },
+   {
+    "id": "fx-pw01",
+    "page": 32,
+    "lec": "pm",
+    "q": "What is postmortem hypostasis, when does it appear and fix, and what does its site tell you?",
+    "model": "تكهف دموي أزرق في الأجزاء المنخفضة من الجسم بسبب الجاذبية وركود الدم في الشعيرات والأوردة. بيبدأ يبان خلال ساعتين، وبيثبت في حوالي 8 ساعات بسبب التجلط. مكانه بيدل على وضع الجسم في أول 8 ساعات: مستلقي على الظهر في الظهر، على الوجه في الناحية الأمامية، في الشنق في الأجزاء السفلى، وفي الغرق في الأجزاء العليا."
+   },
+   {
+    "id": "fx-pw02",
+    "page": 33,
+    "lec": "pm",
+    "q": "Explain the mechanism of rigor mortis and its medicolegal value.",
+    "model": "تيبس تدريجي في العضلات الإرادية وغير الإرادية بعد الارتخاء الأولي. الميكانيزم: نقص ATP بيفكك الروابط، فيحدث اندماج بين الأكتين والميوزين في هلام جاف متيبس بعد استنفاد الجليكوجين. بيبدأ بعد ساعتين في عضلات الوجه الصغيرة ثم الرقبة والجذع والأطراف، وبياخد 12 ساعة يتكون، وبعدها بيرتخي بنفس الترتيب مع بداية التحلل. القيمة: علامة أكيدة للموت، وتقدير زمن الوفاة، وتفرقة الارتخاء الأولي من الثانوي."
+   },
+   {
+    "id": "fx-ow01",
+    "page": 58,
+    "lec": "organs",
+    "q": "Differentiate a suicidal from a homicidal cut throat.",
+    "model": "الانتحار: الجرح فوق الغضروف الدرقي، مائل، عميق ناحية الشمال وبيخف ناحية اليمين، سطحه أعلى من الأنسجة العميقة، واحد، وممكن hesitation marks، والسلاح عادة موجود. الجرمي: تحت الغضروف الدرقي، مستعرض، عميق في كل الطبقات وممكن يفصل الرقبة، مفيش hesitation marks، السلاح عادة غايب وممكن يتساب سلاح تاني للتضليل، وفيه علامات مقاومة على المجني عليه وعلى الجاني."
    }
   ]
  },
