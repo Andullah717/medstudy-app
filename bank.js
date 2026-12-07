@@ -3201,6 +3201,195 @@ window.CuratedBank = {
      "الفيروسات مش بكتيريا غازية.",
      "دي أطعمة سامة مش بكتيريا."
     ]
+   },
+   {
+    "id": "tox-an01",
+    "page": 77,
+    "lec": "animal",
+    "topic": "animal",
+    "stem": "What percentage of snake species are venomous?",
+    "options": [
+     "About 15%",
+     "About 50%",
+     "About 85%",
+     "All of them"
+    ],
+    "answer": 0,
+    "why": "من حوالي 3000 نوع من الثعابين، حوالي 15% بس سامة، والسم بيتحقن عن طريق نابين في الفك العلوي متوصلين بغدد.",
+    "optionWhy": [
+     "صح: 15%.",
+     "أعلى من المذكور.",
+     "أعلى بكتير.",
+     "مش كلها سامة."
+    ]
+   },
+   {
+    "id": "tox-an02",
+    "page": 77,
+    "lec": "animal",
+    "topic": "animal",
+    "stem": "A dry bite in snake envenomation means:",
+    "options": [
+     "Venom is not injected during the bite and it represents about 50% of bites",
+     "A bite by a non-venomous snake only",
+     "A bite that causes local necrosis",
+     "A bite that always needs antivenom"
+    ],
+    "answer": 0,
+    "why": "العضة الجافة بتحصل لما الثعبان السام يعض من غير ما يحقن سم، وبتشكل حوالي 50% من العضات، ومبتعملش تسمم.",
+    "optionWhy": [
+     "صح: ده التعريف.",
+     "ممكن تكون من ثعبان سام.",
+     "مش وصف العضة الجافة.",
+     "مش محتاجة مضاد سم."
+    ]
+   },
+   {
+    "id": "tox-an03",
+    "page": 77,
+    "lec": "animal",
+    "topic": "animal",
+    "stem": "Before giving anti-venom, the following should be done:",
+    "options": [
+     "A skin sensitivity test; if positive, premedicate with hydrocortisone and adrenaline",
+     "No test is needed",
+     "Give a test dose of anti-venom intravenously",
+     "Give half the adult dose to children"
+    ],
+    "answer": 0,
+    "why": "اختبار حساسية الجلد لازم قبل مضاد السم، ولو إيجابي بيتعمل تحضير بالهيدروكورتيزون والأدرينالين قبل الإعطاء.",
+    "optionWhy": [
+     "صح: الاختبار والتحضير.",
+     "الاختبار ضروري.",
+     "اختبار الجلد هو الإجراء.",
+     "الجرعة مش نص للطفل."
+    ]
+   },
+   {
+    "id": "tox-an04",
+    "page": 77,
+    "lec": "animal",
+    "topic": "animal",
+    "stem": "The dose of anti-venom given to a child compared with an adult is:",
+    "options": [
+     "The same, because the amount of venom to be neutralised is the same",
+     "Half the adult dose",
+     "Double the adult dose",
+     "One tenth of the adult dose"
+    ],
+    "answer": 0,
+    "why": "جرعة مضاد السم واحدة للأطفال والكبار لأن كمية السم اللي لازم تتعادل واحدة، ودي نقطة امتحانية مهمة.",
+    "optionWhy": [
+     "صح: نفس الجرعة.",
+     "مش نص.",
+     "مش ضعف.",
+     "مش عشر."
+    ]
+   },
+   {
+    "id": "tox-an05",
+    "page": 77,
+    "lec": "animal",
+    "topic": "animal",
+    "stem": "Envenomation is more severe when:",
+    "options": [
+     "The victim is young and the bite is central (neck, back, face) or multiple",
+     "The victim is elderly and bitten on the foot",
+     "The bite happens in winter",
+     "The bite is single and distal"
+    ],
+    "answer": 0,
+    "why": "الشدة بتزيد في صغار السن، وفي العضات في مكان مركزي زي الرقبة والظهر والوجه، وفي وجود أكتر من عضة أو لسعة.",
+    "optionWhy": [
+     "صح: دي عوامل الشدة.",
+     "العكس في السن، والعضة البعيدة أخف.",
+     "الشتاء فيه سبات فالمواسم أقل.",
+     "العضة الواحدة البعيدة أخف."
+    ]
+   },
+   {
+    "id": "tox-ab01",
+    "page": 85,
+    "lec": "abuse",
+    "topic": "abuse",
+    "stem": "Drug abuse is defined as:",
+    "options": [
+     "Use of a drug for a non-medical purpose, usually to alter consciousness or mood",
+     "Taking a drug at a higher dose than prescribed by mistake",
+     "Any use of a controlled drug",
+     "Physical dependence only"
+    ],
+    "answer": 0,
+    "why": "تعاطي الدواء لغرض غير طبي، غالباً لتغيير الوعي أو المزاج، زي استخدام مسكن أفيوني موصوف طبياً لإحداث نشوة.",
+    "optionWhy": [
+     "صح: ده التعريف.",
+     "الخطأ في الجرعة مش abuse.",
+     "الاستخدام الطبي الموصوف مش abuse.",
+     "الاعتماد الجسدي جزء من الاعتماد مش تعريف التعاطي."
+    ]
+   },
+   {
+    "id": "tox-ab02",
+    "page": 85,
+    "lec": "abuse",
+    "topic": "abuse",
+    "stem": "Tolerance in drug dependence means:",
+    "options": [
+     "The tendency to increase the dose to produce the same effect",
+     "The appearance of withdrawal on stopping the drug",
+     "Craving for the drug without any dose change",
+     "Loss of consciousness after a small dose"
+    ],
+    "answer": 0,
+    "why": "التحمل هو ميل زيادة الجرعة أو تكرارها للحصول على نفس التأثير، وسببه نقص حساسية المستقبلات أو زيادة الأيض والإخراج.",
+    "optionWhy": [
+     "صح: ده التعريف.",
+     "ده الاعتماد الجسدي.",
+     "الـcraving عرض تاني.",
+     "ده تسمم حاد."
+    ]
+   },
+   {
+    "id": "tox-ab03",
+    "page": 85,
+    "lec": "abuse",
+    "topic": "abuse",
+    "stem": "Physical dependence means:",
+    "options": [
+     "Cell metabolism becomes dependent on the drug so abrupt stoppage causes withdrawal",
+     "The user seeks the drug for its desirable effects",
+     "The drug is used only at parties",
+     "The dose must be reduced gradually for tolerance"
+    ],
+    "answer": 0,
+    "why": "الاعتماد الجسدي معناه إن استقلاب الخلايا بقى معتمد على الدواء، فلو وقف فجأة بتحصل أعراض انسحاب. أما الاعتماد النفسي فهو البحث عن التأثير المرغوب.",
+    "optionWhy": [
+     "صح: ده الاعتماد الجسدي.",
+     "ده الاعتماد النفسي.",
+     "ده وصف المستخدم العرضي.",
+     "مش تعريف الاعتماد الجسدي."
+    ]
+   },
+   {
+    "id": "tox-ab04",
+    "page": 85,
+    "lec": "abuse",
+    "topic": "abuse",
+    "stem": "An occasional (recreational) user is:",
+    "options": [
+     "A person who uses the drug irregularly at gatherings and is not yet totally bound to it",
+     "A person with physical dependence and withdrawal",
+     "A person who uses the drug daily for medical reasons",
+     "A dealer who sells the drug"
+    ],
+    "answer": 0,
+    "why": "المستخدم العرضي بيستخدم الدواء بشكل غير منتظم في مناسبة أو مع أصحابه، ولسه مش مرتبط بيه بشكل كامل.",
+    "optionWhy": [
+     "صح: ده التعريف.",
+     "ده مريض اعتماد.",
+     "الاستخدام الطبي اليومي مش تعاطي.",
+     "التاجر مش مستخدم."
+    ]
    }
   ],
   "written": [
@@ -3329,6 +3518,27 @@ window.CuratedBank = {
     "lec": "food",
     "q": "Define food poisoning and list its causes with examples.",
     "model": "حالة ناتجة عن تناول طعام ملوث بميكروبات أو سموم ميكروبية أو مواد كيميائية، أو تناول طعام سام طبيعياً. الأسباب: أطعمة سامة (مشروم سام، توت سام، أسماك سامة)، تلوث بيولوجي بكتيري أو فيروسي أو طفيلي أو فطري، تلوث كيميائي (مبيدات، معادن ثقيلة، MSG)، وحساسية غذائية بما فيها الـscombroid من الهيستامين في الأسماك سيئة التبريد."
+   },
+   {
+    "id": "tox-anw01",
+    "page": 77,
+    "lec": "animal",
+    "q": "Describe the general management of animal envenomation.",
+    "model": "العلاج بيتكون من: علاج موضعي للعضة أو اللسعة، ومضاد السم (anti-venom)، وعلاج الأعراض والمضاعفات. لازم اختبار حساسية جلدي قبل مضاد السم، ولو إيجابي بيتعمل تحضير بالهيدروكورتيزون والأدرينالين. جرعة مضاد السم واحدة للكبار والأطفال لأن كمية السم المطلوب تعادلها واحدة. والشدة بتزيد في صغار السن والعضات المركزية وتعدد العضات."
+   },
+   {
+    "id": "tox-anw02",
+    "page": 77,
+    "lec": "animal",
+    "q": "List the important facts about animal venoms and the venomous snakes in Egypt.",
+    "model": "السموم الحيوانية خليط من البروتينات والإنزيمات بتأثيرات مختلفة على أجهزة الجسم، والحوادث بتزيد في الصيف (سبات في الشتاء)، والأعراض متغيرة حسب الكمية والنوع وسن المصاب وحالته. في مصر من عائلة Viperidae: Cerastes cerastes وCerastes vipera وEchis carinatus وEchis coloratus وPseudocerastes، ومن Elapidae: Naja haje وNaja nigricollis وWalterinnesia aegyptia."
+   },
+   {
+    "id": "tox-abw01",
+    "page": 85,
+    "lec": "abuse",
+    "q": "Define drug abuse and drug dependence and list the characteristics of dependence.",
+    "model": "التعاطي: استخدام الدواء لغرض غير طبي لتغيير الوعي أو المزاج. الاعتماد: حالة تسمم مزمن من تكرار تعاطي الدواء، وخصائصه: رغبة قهرية (craving) للاستمرار والحصول على الدواء بأي وسيلة، تحمل بزيادة الجرعة أو التكرار لنقص حساسية المستقبلات أو زيادة الأيض والإخراج، اعتماد جسدي بمعنى اعتماد استقلاب الخلايا على الدواء وظهور أعراض انسحاب لو وقف فجأة، واعتماد نفسي بمعنى البحث عن التأثير المرغوب."
    }
   ]
  }
